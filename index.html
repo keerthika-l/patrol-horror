@@ -4,12 +4,64 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Patrol Horror</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0d10;
+      color: #e6e8ec;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    #app {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 16px;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      letter-spacing: 0.18em;
+      font-weight: 700;
+    }
+
+    #game-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      max-height: calc(100vh - 88px);
+    }
+
+    #game-canvas {
+      display: block;
+      background-color: #11151b;
+      border: 1px solid #2a313c;
+      max-width: 100%;
+      max-height: calc(100vh - 88px);
+      width: auto;
+      height: auto;
+    }
+  </style>
 </head>
 <body>
   <main id="app">
     <h1>PATROL HORROR</h1>
     <section id="dashboard" aria-label="Game Dashboard"></section>
-    <section id="game-container" aria-label="Game Canvas Container"></section>
+    <section id="game-container" aria-label="Game Canvas Container">
+      <canvas id="game-canvas" width="960" height="540" aria-label="Patrol Horror Game Area"></canvas>
+    </section>
   </main>
 </body>
 </html>
