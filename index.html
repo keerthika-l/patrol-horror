@@ -79,8 +79,35 @@
     }
 
     #dashboard.hidden,
-    #how-to-play-panel.hidden {
+    #how-to-play-panel.hidden,
+    #lose-panel.hidden {
       display: none;
+    }
+
+    #lose-panel {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 32px;
+      background-color: rgba(18, 8, 10, 0.92);
+      border: 1px solid #6b2626;
+      text-align: center;
+    }
+
+    .lose-title {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #ff6b6b;
+    }
+
+    .overlay-message {
+      color: #d8e0eb;
+      font-size: 1rem;
     }
 
     #how-to-play-panel {
@@ -323,6 +350,14 @@
           <li>Reach the exit to complete the level and unlock the next one.</li>
         </ul>
         <button type="button" class="dash-btn" id="back-to-dashboard-btn">Back to Dashboard</button>
+      </div>
+      <div id="lose-panel" class="hidden" role="dialog" aria-label="Game Over">
+        <h2 class="lose-title">CAUGHT</h2>
+        <p class="overlay-message">The creature caught you on its patrol.</p>
+        <div class="dashboard-actions">
+          <button type="button" class="dash-btn" id="retry-level-btn">Retry Level</button>
+          <button type="button" class="dash-btn" id="lose-dashboard-btn">Back to Dashboard</button>
+        </div>
       </div>
       <div id="title-card" role="dialog" aria-label="Title Card">
         <div id="title-card-text">PATROL HORROR</div>
@@ -600,6 +635,24 @@
       ctx.restore();
     }
 
+    function checkCreatureCollision() {
+      if (gameState !== "playing" || creature.waypoints.length === 0) return;
+
+      const dx = player.x - creature.x;
+      const dy = player.y - creature.y;
+      const minDist = player.radius + creature.radius;
+
+      if (dx * dx + dy * dy <= minDist * minDist) {
+        triggerLoseState();
+      }
+    }
+
+    function triggerLoseState() {
+      gameState = "lost";
+      pressedKeys.clear();
+      losePanel.classList.remove("hidden");
+    }
+
     function drawPlayer() {
       ctx.save();
       ctx.beginPath();
@@ -678,8 +731,9 @@
 
       updatePlayer(dt);
       updateCreature(dt);
+      checkCreatureCollision();
       drawDarkRoom(timestamp);
-      if (gameState === "playing") {
+      if (gameState === "playing" || gameState === "lost") {
         drawLevelRoom(getCurrentLevelData());
         drawCreature();
         drawPlayer();
@@ -759,6 +813,7 @@
       resetCreature();
       dashboard.classList.add("hidden");
       howToPlayPanel.classList.add("hidden");
+      losePanel.classList.add("hidden");
     }
 
     levelButtons.forEach((btn) => {
@@ -788,6 +843,7 @@
       resetCreature();
       dashboard.classList.add("hidden");
       howToPlayPanel.classList.add("hidden");
+      losePanel.classList.add("hidden");
     }
 
     levelButtons.forEach((btn) => {
@@ -802,6 +858,22 @@
     const howToPlayBtn = document.getElementById("how-to-play-btn");
     const howToPlayPanel = document.getElementById("how-to-play-panel");
     const backToDashboardBtn = document.getElementById("back-to-dashboard-btn");
+    const losePanel = document.getElementById("lose-panel");
+    const retryLevelBtn = document.getElementById("retry-level-btn");
+    const loseDashboardBtn = document.getElementById("lose-dashboard-btn");
+
+    retryLevelBtn.addEventListener("click", () => {
+      if (currentLevel !== null) {
+        startLevel(currentLevel);
+      }
+    });
+
+    loseDashboardBtn.addEventListener("click", () => {
+      losePanel.classList.add("hidden");
+      dashboard.classList.remove("hidden");
+      gameState = "dashboard";
+      pressedKeys.clear();
+    });
 
     howToPlayBtn.addEventListener("click", () => {
       dashboard.classList.add("hidden");
