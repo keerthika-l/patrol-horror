@@ -152,6 +152,50 @@
       padding: 14px 12px;
     }
 
+    .level-btn.available {
+      background-color: #1c283b;
+      border-color: #5b8def;
+      box-shadow: 0 0 12px rgba(91, 141, 239, 0.22);
+    }
+
+    .level-btn.available:hover {
+      background-color: #24334b;
+      border-color: #7aa3f7;
+    }
+
+    .level-btn.locked {
+      background-color: #12161e;
+      border-color: #232a35;
+      color: #6d7787;
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .level-btn.locked:hover {
+      background-color: #12161e;
+      border-color: #232a35;
+    }
+
+    .level-btn.locked .level-difficulty {
+      color: #566070;
+    }
+
+    .level-status {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .level-btn.available .level-status {
+      color: #7aa3f7;
+    }
+
+    .level-btn.locked .level-status {
+      color: #6d7787;
+    }
+
     .level-difficulty {
       font-size: 0.75rem;
       font-weight: 500;
@@ -202,29 +246,35 @@
           </div>
         </div>
         <div class="level-grid" aria-label="Level Selection">
-          <button type="button" class="dash-btn level-btn" data-level="1">
+          <button type="button" class="dash-btn level-btn available" data-level="1">
             <span>Level 1</span>
             <span class="level-difficulty">Easy</span>
+            <span class="level-status">Available</span>
           </button>
-          <button type="button" class="dash-btn level-btn" data-level="2">
+          <button type="button" class="dash-btn level-btn locked" data-level="2" disabled>
             <span>Level 2</span>
             <span class="level-difficulty">Medium</span>
+            <span class="level-status">Locked</span>
           </button>
-          <button type="button" class="dash-btn level-btn" data-level="3">
+          <button type="button" class="dash-btn level-btn locked" data-level="3" disabled>
             <span>Level 3</span>
             <span class="level-difficulty">Medium</span>
+            <span class="level-status">Locked</span>
           </button>
-          <button type="button" class="dash-btn level-btn" data-level="4">
+          <button type="button" class="dash-btn level-btn locked" data-level="4" disabled>
             <span>Level 4</span>
             <span class="level-difficulty">Hard</span>
+            <span class="level-status">Locked</span>
           </button>
-          <button type="button" class="dash-btn level-btn" data-level="5">
+          <button type="button" class="dash-btn level-btn locked" data-level="5" disabled>
             <span>Level 5</span>
             <span class="level-difficulty">Hard</span>
+            <span class="level-status">Locked</span>
           </button>
-          <button type="button" class="dash-btn level-btn" data-level="6">
+          <button type="button" class="dash-btn level-btn locked" data-level="6" disabled>
             <span>Level 6</span>
             <span class="level-difficulty">Super Hard</span>
+            <span class="level-status">Locked</span>
           </button>
         </div>
         <div class="dashboard-actions">
