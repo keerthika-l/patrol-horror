@@ -63,5 +63,70 @@
       <canvas id="game-canvas" width="960" height="540" aria-label="Patrol Horror Game Area"></canvas>
     </section>
   </main>
+
+  <script>
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const ROOM_PADDING = 32;
+    const TILE_SIZE = 48;
+
+    function drawDarkRoom(time) {
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // Clear previous frame
+      ctx.clearRect(0, 0, w, h);
+
+      // Outer wall background
+      ctx.fillStyle = "#0b0e13";
+      ctx.fillRect(0, 0, w, h);
+
+      // Inner room floor
+      const rx = ROOM_PADDING;
+      const ry = ROOM_PADDING;
+      const rw = w - ROOM_PADDING * 2;
+      const rh = h - ROOM_PADDING * 2;
+
+      ctx.fillStyle = "#141922";
+      ctx.fillRect(rx, ry, rw, rh);
+
+      // Subtle floor tile grid
+      ctx.strokeStyle = "#1d2430";
+      ctx.lineWidth = 1;
+      for (let x = rx + TILE_SIZE; x < rx + rw; x += TILE_SIZE) {
+        ctx.beginPath();
+        ctx.moveTo(x, ry);
+        ctx.lineTo(x, ry + rh);
+        ctx.stroke();
+      }
+      for (let y = ry + TILE_SIZE; y < ry + rh; y += TILE_SIZE) {
+        ctx.beginPath();
+        ctx.moveTo(rx, y);
+        ctx.lineTo(rx + rw, y);
+        ctx.stroke();
+      }
+
+      // Room wall border
+      ctx.strokeStyle = "#2f3847";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(rx, ry, rw, rh);
+
+      // Subtle pulsing ambient light to show the loop is active
+      const pulse = 0.08 + Math.sin(time * 0.002) * 0.02;
+      const gradient = ctx.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, w * 0.55);
+      gradient.addColorStop(0, `rgba(180, 200, 230, ${pulse})`);
+      gradient.addColorStop(1, "rgba(0, 0, 0, 0.55)");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(rx, ry, rw, rh);
+    }
+
+    function gameLoop(timestamp) {
+      drawDarkRoom(timestamp);
+      requestAnimationFrame(gameLoop);
+    }
+
+    requestAnimationFrame(gameLoop);
+  </script>
 </body>
 </html>
