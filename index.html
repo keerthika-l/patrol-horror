@@ -401,7 +401,49 @@
     const progressFill = document.getElementById("progress-fill");
 
     const TOTAL_LEVELS = 6;
-    const completedLevels = new Set();
+    const PROGRESS_STORAGE_KEY = "patrol-horror-progress";
+    const levelButtons = Array.from(document.querySelectorAll(".level-btn"));
+
+    function loadCompletedLevels() {
+      try {
+        const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+        if (!raw) return new Set();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return new Set();
+        return new Set(parsed.filter((n) => Number.isInteger(n) && n >= 1 && n <= TOTAL_LEVELS));
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveCompletedLevels() {
+      localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(Array.from(completedLevels)));
+    }
+
+    let completedLevels = loadCompletedLevels();
+
+    function updateLevelButtons() {
+      levelButtons.forEach((btn) => {
+        const level = Number(btn.dataset.level);
+        const statusEl = btn.querySelector(".level-status");
+        const isUnlocked = level === 1 || completedLevels.has(level - 1) || completedLevels.has(level);
+
+        btn.classList.remove("available", "locked");
+        if (isUnlocked) {
+          btn.classList.add("available");
+          btn.disabled = false;
+          if (statusEl) {
+            statusEl.textContent = completedLevels.has(level) ? "Complete" : "Available";
+          }
+        } else {
+          btn.classList.add("locked");
+          btn.disabled = true;
+          if (statusEl) {
+            statusEl.textContent = "Locked";
+          }
+        }
+      });
+    }
 
     function updateProgressDisplay() {
       const count = completedLevels.size;
@@ -409,9 +451,23 @@
       progressText.textContent = `${count} of ${TOTAL_LEVELS} levels complete`;
       progressBar.setAttribute("aria-valuenow", String(count));
       progressFill.style.width = `${pct}%`;
+      updateLevelButtons();
     }
 
     updateProgressDisplay();
+
+    const restartBtn = document.getElementById("restart-btn");
+    restartBtn.addEventListener("click", () => {
+      const confirmed = window.confirm(
+        "Reset all saved progress? All six levels will be marked incomplete and only Level 1 will be unlocked. Your sound setting will not change."
+      );
+      if (!confirmed) return;
+
+      completedLevels = new Set();
+      localStorage.removeItem(PROGRESS_STORAGE_KEY);
+      saveCompletedLevels();
+      updateProgressDisplay();
+    });
 
     const howToPlayBtn = document.getElementById("how-to-play-btn");
     const howToPlayPanel = document.getElementById("how-to-play-panel");
