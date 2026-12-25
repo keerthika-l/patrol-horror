@@ -15,8 +15,8 @@
     body {
       height: 100%;
       overflow: hidden;
-      background-color: #0b0d10;
-      color: #e6e8ec;
+      background-color: #070608;
+      color: #e6dfd5;
       font-family: system-ui, -apple-system, sans-serif;
     }
 
@@ -150,15 +150,15 @@
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      max-width: 480px;
+      gap: 10px;
+      max-width: 540px;
       padding: 20px 24px;
-      background-color: #141922;
-      border: 1px solid #2a313c;
+      background-color: #131015;
+      border: 1px solid #3a2f2a;
       border-radius: 6px;
-      color: #d8e0eb;
-      font-size: 0.98rem;
-      line-height: 1.5;
+      color: #dfd6c9;
+      font-size: 0.94rem;
+      line-height: 1.45;
       text-align: left;
     }
 
@@ -166,7 +166,8 @@
       font-size: 2rem;
       font-weight: 700;
       letter-spacing: 0.14em;
-      color: #f0f2f5;
+      color: #f2e8d5;
+      font-family: Georgia, "Times New Roman", serif;
     }
 
     .dashboard-progress {
@@ -366,10 +367,11 @@
       <div id="how-to-play-panel" class="hidden" role="dialog" aria-label="How to Play Instructions">
         <h2 class="dashboard-title">How to Play</h2>
         <ul class="instructions-list">
-          <li>Move around the room using the arrow keys or WASD.</li>
-          <li>Watch the creature closely to learn its patrol route and timing.</li>
-          <li>Avoid touching the creature—getting caught ends your attempt.</li>
-          <li>Reach the exit to complete the level and unlock the next one.</li>
+          <li><strong>Move:</strong> Use the Arrow keys or WASD to navigate the dark rooms of the haunted mansion.</li>
+          <li><strong>Observe &amp; Hide:</strong> Watch the creature's patrol. Step inside a <strong>Wardrobe / Alcove</strong> hiding spot to stay concealed when it passes nearby.</li>
+          <li><strong>Keys &amp; Locked Doors:</strong> Collect glowing <strong>Brass Keys</strong> to unlock barred doors blocking your path or the exit.</li>
+          <li><strong>Watch the Clock &amp; Hazards:</strong> Avoid shifting iron gates and finish before the timer runs out on harder floors.</li>
+          <li><strong>Escape:</strong> Reach the green Exit without being caught to unlock the next floor.</li>
         </ul>
         <button type="button" class="dash-btn" id="back-to-dashboard-btn">Back to Dashboard</button>
       </div>
@@ -400,164 +402,279 @@
     const ctx = canvas.getContext("2d");
 
     const ROOM_PADDING = 32;
+    const ROOM_TOP = 64;
     const TILE_SIZE = 48;
 
     const LEVELS = {
       1: {
-        name: "Level 1",
+        name: "Level 1: The Foyer",
         difficulty: "Easy",
-        start: { x: 96, y: 270, radius: 24 },
-        exit: { x: 828, y: 210, width: 68, height: 120 },
+        timeLimit: null,
+        start: { x: 86, y: 286, radius: 24 },
+        exit: { x: 836, y: 226, width: 60, height: 120 },
         obstacles: [
-          { x: 380, y: 120, width: 56, height: 120 },
-          { x: 540, y: 300, width: 56, height: 120 }
+          { x: 310, y: 120, width: 62, height: 145, kind: "bookshelf" },
+          { x: 540, y: 300, width: 62, height: 145, kind: "table" },
+          { x: 425, y: 250, width: 52, height: 56, kind: "statue" }
+        ],
+        hidingSpots: [
+          { x: 205, y: 78, width: 62, height: 42, label: "Wardrobe" }
+        ],
+        keys: [],
+        lockedDoors: [],
+        candles: [
+          { x: 64, y: 80 },
+          { x: 896, y: 80 },
+          { x: 64, y: 476 },
+          { x: 896, y: 476 }
         ],
         creature: {
           radius: 18,
-          speed: 95,
+          speed: 115,
+          pauseDuration: 0.35,
           waypoints: [
-            { x: 488, y: 100 },
-            { x: 488, y: 440 }
+            { x: 465, y: 115 },
+            { x: 675, y: 285 },
+            { x: 465, y: 455 }
           ]
         }
       },
       2: {
-        name: "Level 2",
+        name: "Level 2: The Dining Hall",
         difficulty: "Medium",
-        start: { x: 96, y: 430, radius: 24 },
-        exit: { x: 828, y: 66, width: 68, height: 100 },
+        timeLimit: null,
+        start: { x: 86, y: 440, radius: 24 },
+        exit: { x: 836, y: 86, width: 60, height: 100 },
         obstacles: [
-          { x: 240, y: 180, width: 220, height: 48 },
-          { x: 500, y: 312, width: 220, height: 48 },
-          { x: 460, y: 120, width: 48, height: 108 }
+          { x: 245, y: 245, width: 430, height: 68, kind: "table" },
+          { x: 175, y: 115, width: 60, height: 76, kind: "cabinet" },
+          { x: 695, y: 365, width: 60, height: 76, kind: "cabinet" }
+        ],
+        hidingSpots: [
+          { x: 438, y: 452, width: 64, height: 42, label: "Alcove" }
+        ],
+        keys: [
+          { id: "dining-key", x: 105, y: 110, radius: 12, collected: false }
+        ],
+        lockedDoors: [
+          { id: "dining-door", keyId: "dining-key", x: 814, y: 86, width: 18, height: 100, unlocked: false }
+        ],
+        candles: [
+          { x: 64, y: 80 },
+          { x: 460, y: 279 },
+          { x: 896, y: 476 }
         ],
         creature: {
           radius: 18,
-          speed: 145,
+          speed: 160,
+          pauseDuration: 0.25,
           waypoints: [
-            { x: 200, y: 105 },
-            { x: 740, y: 105 },
-            { x: 740, y: 425 },
-            { x: 200, y: 425 }
+            { x: 215, y: 195 },
+            { x: 750, y: 195 },
+            { x: 750, y: 360 },
+            { x: 215, y: 360 }
           ]
         }
       },
       3: {
-        name: "Level 3",
+        name: "Level 3: The Library",
         difficulty: "Medium",
-        start: { x: 96, y: 100, radius: 24 },
-        exit: { x: 828, y: 374, width: 68, height: 100 },
+        timeLimit: 55,
+        start: { x: 86, y: 115, radius: 24 },
+        exit: { x: 836, y: 386, width: 60, height: 100 },
         obstacles: [
-          { x: 220, y: 110, width: 60, height: 140 },
-          { x: 220, y: 330, width: 60, height: 110 },
-          { x: 450, y: 180, width: 60, height: 180 },
-          { x: 680, y: 110, width: 60, height: 110 },
-          { x: 680, y: 290, width: 60, height: 140 }
+          { x: 205, y: 115, width: 56, height: 150, kind: "bookshelf" },
+          { x: 205, y: 335, width: 56, height: 125, kind: "bookshelf" },
+          { x: 448, y: 140, baseY: 140, width: 58, height: 160, shiftY: 110, period: 4.2, phase: 0, kind: "bookshelf" },
+          { x: 685, y: 115, width: 56, height: 125, kind: "bookshelf" },
+          { x: 685, y: 305, width: 56, height: 155, kind: "bookshelf" }
+        ],
+        hidingSpots: [
+          { x: 325, y: 76, width: 64, height: 40, label: "Wardrobe" },
+          { x: 565, y: 454, width: 64, height: 40, label: "Wardrobe" }
+        ],
+        keys: [
+          { id: "lib-key", x: 575, y: 115, radius: 12, collected: false }
+        ],
+        lockedDoors: [
+          { id: "lib-door", keyId: "lib-key", x: 814, y: 386, width: 18, height: 100, unlocked: false }
+        ],
+        candles: [
+          { x: 64, y: 476 },
+          { x: 480, y: 80 },
+          { x: 896, y: 80 }
         ],
         creature: {
           radius: 18,
-          speed: 175,
+          speed: 185,
+          pauseDuration: 0.2,
           waypoints: [
-            { x: 365, y: 95 },
-            { x: 365, y: 440 },
-            { x: 595, y: 440 },
-            { x: 595, y: 95 },
-            { x: 365, y: 270 },
-            { x: 595, y: 270 }
+            { x: 356, y: 115 },
+            { x: 356, y: 445 },
+            { x: 598, y: 445 },
+            { x: 598, y: 115 },
+            { x: 356, y: 285 },
+            { x: 598, y: 285 }
           ]
         }
       },
       4: {
-        name: "Level 4",
+        name: "Level 4: The Gallery",
         difficulty: "Hard",
-        start: { x: 96, y: 270, radius: 24 },
-        exit: { x: 828, y: 210, width: 68, height: 120 },
+        timeLimit: 50,
+        start: { x: 86, y: 286, radius: 24 },
+        exit: { x: 836, y: 226, width: 60, height: 120 },
         obstacles: [
-          { x: 260, y: 120, baseY: 120, width: 52, height: 130, shiftY: 170, period: 4.0, phase: 0 },
-          { x: 454, y: 290, baseY: 290, width: 52, height: 130, shiftY: -170, period: 4.0, phase: Math.PI / 2 },
-          { x: 648, y: 120, baseY: 120, width: 52, height: 130, shiftY: 170, period: 4.0, phase: Math.PI }
+          { x: 255, y: 118, baseY: 118, width: 48, height: 130, shiftY: 185, period: 3.6, phase: 0, kind: "gate" },
+          { x: 452, y: 303, baseY: 303, width: 48, height: 130, shiftY: -185, period: 3.6, phase: Math.PI / 2, kind: "gate" },
+          { x: 648, y: 118, baseY: 118, width: 48, height: 130, shiftY: 185, period: 3.6, phase: Math.PI, kind: "gate" },
+          { x: 355, y: 252, width: 52, height: 56, kind: "statue" },
+          { x: 552, y: 252, width: 52, height: 56, kind: "statue" }
+        ],
+        hidingSpots: [
+          { x: 145, y: 454, width: 64, height: 40, label: "Alcove" },
+          { x: 546, y: 76, width: 64, height: 40, label: "Alcove" }
+        ],
+        keys: [
+          { id: "gal-key-1", x: 155, y: 115, radius: 12, collected: false },
+          { id: "gal-key-2", x: 578, y: 445, radius: 12, collected: false }
+        ],
+        lockedDoors: [
+          { id: "gal-door-1", keyId: "gal-key-1", x: 452, y: 64, width: 48, height: 54, unlocked: false },
+          { id: "gal-door-2", keyId: "gal-key-2", x: 814, y: 226, width: 18, height: 120, unlocked: false }
+        ],
+        candles: [
+          { x: 64, y: 80 },
+          { x: 382, y: 80 },
+          { x: 896, y: 476 }
         ],
         creature: {
           radius: 19,
-          speed: 205,
+          speed: 215,
+          pauseDuration: 0.3,
           waypoints: [
-            { x: 185, y: 100 },
-            { x: 760, y: 100 },
-            { x: 760, y: 440 },
-            { x: 370, y: 440 },
-            { x: 370, y: 200 },
-            { x: 580, y: 200 },
-            { x: 580, y: 440 },
-            { x: 185, y: 440 }
+            { x: 185, y: 112 },
+            { x: 755, y: 112 },
+            { x: 755, y: 445 },
+            { x: 365, y: 445 },
+            { x: 365, y: 195 },
+            { x: 585, y: 195 },
+            { x: 585, y: 445 },
+            { x: 185, y: 445 }
           ]
         }
       },
       5: {
-        name: "Level 5",
+        name: "Level 5: The Conservatory",
         difficulty: "Hard",
-        start: { x: 96, y: 430, radius: 24 },
-        exit: { x: 828, y: 66, width: 68, height: 100 },
+        timeLimit: 48,
+        start: { x: 86, y: 440, radius: 24 },
+        exit: { x: 836, y: 86, width: 60, height: 100 },
         obstacles: [
-          { x: 220, y: 210, baseX: 220, width: 140, height: 44, shiftX: 160, period: 3.6, phase: 0 },
-          { x: 520, y: 310, baseX: 520, width: 140, height: 44, shiftX: -160, period: 3.6, phase: Math.PI },
-          { x: 454, y: 76, baseY: 76, width: 48, height: 120, shiftY: 260, period: 3.2, phase: Math.PI / 2 },
-          { x: 240, y: 380, width: 48, height: 128 },
-          { x: 670, y: 36, width: 48, height: 128 }
+          { x: 215, y: 205, baseX: 215, width: 140, height: 42, shiftX: 165, period: 3.3, phase: 0, kind: "gate" },
+          { x: 520, y: 312, baseX: 520, width: 140, height: 42, shiftX: -165, period: 3.3, phase: Math.PI, kind: "gate" },
+          { x: 454, y: 86, baseY: 86, width: 46, height: 115, shiftY: 255, period: 2.9, phase: Math.PI / 2, kind: "gate" },
+          { x: 238, y: 378, width: 52, height: 126, kind: "bookshelf" },
+          { x: 668, y: 66, width: 52, height: 120, kind: "bookshelf" }
+        ],
+        hidingSpots: [
+          { x: 112, y: 76, width: 64, height: 40, label: "Wardrobe" },
+          { x: 745, y: 454, width: 64, height: 40, label: "Wardrobe" }
+        ],
+        keys: [
+          { id: "con-key-1", x: 142, y: 155, radius: 12, collected: false },
+          { id: "con-key-2", x: 765, y: 385, radius: 12, collected: false }
+        ],
+        lockedDoors: [
+          { id: "con-door-1", keyId: "con-key-1", x: 668, y: 186, width: 52, height: 18, unlocked: false },
+          { id: "con-door-2", keyId: "con-key-2", x: 814, y: 86, width: 18, height: 100, unlocked: false }
+        ],
+        candles: [
+          { x: 64, y: 80 },
+          { x: 480, y: 476 },
+          { x: 896, y: 476 }
         ],
         creature: {
           radius: 19,
-          speed: 235,
+          speed: 240,
+          pauseDuration: 0.2,
           waypoints: [
-            { x: 180, y: 95 },
-            { x: 600, y: 95 },
-            { x: 600, y: 270 },
-            { x: 780, y: 270 },
-            { x: 780, y: 440 },
-            { x: 350, y: 440 },
-            { x: 350, y: 270 },
-            { x: 180, y: 270 }
+            { x: 175, y: 112 },
+            { x: 598, y: 112 },
+            { x: 598, y: 278 },
+            { x: 778, y: 278 },
+            { x: 778, y: 445 },
+            { x: 350, y: 445 },
+            { x: 350, y: 278 },
+            { x: 175, y: 278 }
           ]
         }
       },
       6: {
-        name: "Level 6",
+        name: "Level 6: The Grand Crypt",
         difficulty: "Super Hard",
-        start: { x: 96, y: 100, radius: 24 },
-        exit: { x: 828, y: 374, width: 68, height: 100 },
+        timeLimit: 45,
+        start: { x: 86, y: 115, radius: 24 },
+        exit: { x: 836, y: 386, width: 60, height: 100 },
         obstacles: [
-          { x: 220, y: 90, baseY: 90, width: 46, height: 140, shiftY: 220, period: 2.8, phase: 0 },
-          { x: 370, y: 310, baseY: 310, width: 46, height: 140, shiftY: -220, period: 2.8, phase: Math.PI / 2 },
-          { x: 520, y: 90, baseY: 90, width: 46, height: 140, shiftY: 220, period: 2.6, phase: Math.PI },
-          { x: 670, y: 310, baseY: 310, width: 46, height: 140, shiftY: -220, period: 2.6, phase: (Math.PI * 3) / 2 },
-          { x: 295, y: 240, width: 46, height: 60 },
-          { x: 595, y: 240, width: 46, height: 60 }
+          { x: 220, y: 98, baseY: 98, width: 44, height: 135, shiftY: 225, period: 2.5, phase: 0, kind: "gate" },
+          { x: 370, y: 323, baseY: 323, width: 44, height: 135, shiftY: -225, period: 2.5, phase: Math.PI / 2, kind: "gate" },
+          { x: 520, y: 98, baseY: 98, width: 44, height: 135, shiftY: 225, period: 2.3, phase: Math.PI, kind: "gate" },
+          { x: 670, y: 323, baseY: 323, width: 44, height: 135, shiftY: -225, period: 2.3, phase: (Math.PI * 3) / 2, kind: "gate" },
+          { x: 295, y: 248, width: 46, height: 64, kind: "statue" },
+          { x: 595, y: 248, width: 46, height: 64, kind: "statue" }
+        ],
+        hidingSpots: [
+          { x: 290, y: 76, width: 62, height: 40, label: "Alcove" },
+          { x: 590, y: 454, width: 62, height: 40, label: "Alcove" }
+        ],
+        keys: [
+          { id: "crypt-key-1", x: 155, y: 445, radius: 12, collected: false },
+          { id: "crypt-key-2", x: 765, y: 115, radius: 12, collected: false }
+        ],
+        lockedDoors: [
+          { id: "crypt-door-1", keyId: "crypt-key-1", x: 445, y: 250, width: 52, height: 52, unlocked: false },
+          { id: "crypt-door-2", keyId: "crypt-key-2", x: 814, y: 386, width: 18, height: 100, unlocked: false }
+        ],
+        candles: [
+          { x: 64, y: 476 },
+          { x: 480, y: 80 },
+          { x: 896, y: 80 }
         ],
         creature: {
           radius: 20,
           speed: 265,
+          pauseDuration: 0.25,
           waypoints: [
-            { x: 170, y: 440 },
-            { x: 320, y: 100 },
-            { x: 470, y: 440 },
-            { x: 620, y: 100 },
-            { x: 775, y: 100 },
-            { x: 775, y: 440 },
-            { x: 470, y: 100 },
-            { x: 170, y: 270 }
+            { x: 170, y: 445 },
+            { x: 320, y: 112 },
+            { x: 470, y: 445 },
+            { x: 620, y: 112 },
+            { x: 775, y: 112 },
+            { x: 775, y: 445 },
+            { x: 470, y: 112 },
+            { x: 170, y: 280 }
           ]
         }
       }
     };
 
     let levelTime = 0;
+    let timeRemaining = null;
+    let hudBannerText = "";
+    let hudBannerTimer = 0;
 
     const creature = {
       x: 488,
       y: 100,
       radius: 18,
-      speed: 95,
+      speed: 115,
       waypointIndex: 1,
-      waypoints: []
+      waypoints: [],
+      angle: Math.PI / 2,
+      stridePhase: 0,
+      pauseTimer: 0,
+      pauseDuration: 0
     };
 
     let gameState = "title";
@@ -567,7 +684,12 @@
       x: 96,
       y: 270,
       radius: 14,
-      speed: 220
+      speed: 220,
+      angle: 0,
+      facing: 1,
+      stridePhase: 0,
+      moving: false,
+      hidden: false
     };
 
     const pressedKeys = new Set();
@@ -617,7 +739,37 @@
         player.x = ROOM_PADDING + 48;
         player.y = canvas.height / 2;
       }
+      player.angle = 0;
+      player.stridePhase = 0;
+      player.moving = false;
+      player.hidden = false;
       pressedKeys.clear();
+    }
+
+    function resetLevelState(levelData) {
+      if (!levelData) return;
+      timeRemaining = levelData.timeLimit !== null ? levelData.timeLimit : null;
+      hudBannerText = "";
+      hudBannerTimer = 0;
+      if (levelData.keys) {
+        for (const k of levelData.keys) {
+          k.collected = false;
+        }
+      }
+      if (levelData.lockedDoors) {
+        for (const d of levelData.lockedDoors) {
+          d.unlocked = false;
+        }
+      }
+    }
+
+    function isPointInRect(px, py, rect) {
+      return px >= rect.x && px <= rect.x + rect.width && py >= rect.y && py <= rect.y + rect.height;
+    }
+
+    function showHudBanner(text) {
+      hudBannerText = text;
+      hudBannerTimer = 2.6;
     }
 
     function resolveCircleRectCollision(circle, rect) {
@@ -656,12 +808,21 @@
         dy *= inv;
       }
 
+      player.moving = dx !== 0 || dy !== 0;
+      if (player.moving) {
+        player.angle = Math.atan2(dy, dx);
+        if (Math.abs(dx) > 0.05) {
+          player.facing = dx >= 0 ? 1 : -1;
+        }
+        player.stridePhase += dt * 11;
+      }
+
       player.x += dx * player.speed * dt;
       player.y += dy * player.speed * dt;
 
       const minX = ROOM_PADDING + player.radius + 2;
       const maxX = canvas.width - ROOM_PADDING - player.radius - 2;
-      const minY = ROOM_PADDING + player.radius + 2;
+      const minY = ROOM_TOP + player.radius + 2;
       const maxY = canvas.height - ROOM_PADDING - player.radius - 2;
 
       player.x = Math.max(minX, Math.min(maxX, player.x));
@@ -673,58 +834,334 @@
           resolveCircleRectCollision(player, obstacle);
         }
       }
+
+      if (levelData && levelData.lockedDoors) {
+        for (const door of levelData.lockedDoors) {
+          if (!door.unlocked) {
+            resolveCircleRectCollision(player, door);
+          }
+        }
+      }
+
+      // Check hiding spots
+      player.hidden = false;
+      if (levelData && levelData.hidingSpots) {
+        for (const spot of levelData.hidingSpots) {
+          if (isPointInRect(player.x, player.y, spot)) {
+            player.hidden = true;
+            break;
+          }
+        }
+      }
+
+      // Check key pickups
+      if (levelData && levelData.keys) {
+        for (const keyItem of levelData.keys) {
+          if (keyItem.collected) continue;
+          const kdx = player.x - keyItem.x;
+          const kdy = player.y - keyItem.y;
+          const reach = player.radius + keyItem.radius + 4;
+          if (kdx * kdx + kdy * kdy <= reach * reach) {
+            keyItem.collected = true;
+            if (levelData.lockedDoors) {
+              for (const door of levelData.lockedDoors) {
+                if (door.keyId === keyItem.id) {
+                  door.unlocked = true;
+                }
+              }
+            }
+            showHudBanner("Brass Key Collected — Door Unlocked");
+          }
+        }
+      }
+
+      // Countdown timer on timed levels
+      if (timeRemaining !== null) {
+        timeRemaining -= dt;
+        if (timeRemaining <= 0) {
+          timeRemaining = 0;
+          triggerLoseState("Time ran out before you escaped the mansion.");
+        }
+      }
+
+      if (hudBannerTimer > 0) {
+        hudBannerTimer = Math.max(0, hudBannerTimer - dt);
+      }
     }
 
-    function drawLevelRoom(levelData) {
+    function drawFurnitureObstacle(obs, time) {
+      const kind = obs.kind || "bookshelf";
+      ctx.save();
+
+      if (kind === "gate") {
+        // Haunted iron portcullis / sliding gate
+        ctx.fillStyle = "#19151c";
+        ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+        ctx.strokeStyle = "#8a6d9c";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+
+        // Iron bars
+        ctx.strokeStyle = "#4d4656";
+        ctx.lineWidth = 2;
+        if (obs.height >= obs.width) {
+          for (let y = obs.y + 12; y < obs.y + obs.height - 6; y += 14) {
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 4, y);
+            ctx.lineTo(obs.x + obs.width - 4, y);
+            ctx.stroke();
+          }
+        } else {
+          for (let x = obs.x + 12; x < obs.x + obs.width - 6; x += 14) {
+            ctx.beginPath();
+            ctx.moveTo(x, obs.y + 4);
+            ctx.lineTo(x, obs.y + obs.height - 4);
+            ctx.stroke();
+          }
+        }
+      } else if (kind === "table") {
+        // Old mahogany dining/side table
+        ctx.fillStyle = "#341f16";
+        ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+        ctx.strokeStyle = "#5c3928";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+        // Table runner & dust
+        ctx.fillStyle = "#4a2026";
+        if (obs.width > obs.height) {
+          ctx.fillRect(obs.x + 16, obs.y + obs.height * 0.34, obs.width - 32, obs.height * 0.32);
+        } else {
+          ctx.fillRect(obs.x + obs.width * 0.34, obs.y + 14, obs.width * 0.32, obs.height - 28);
+        }
+      } else if (kind === "cabinet") {
+        ctx.fillStyle = "#2b1d17";
+        ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+        ctx.strokeStyle = "#533b2e";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+        ctx.strokeStyle = "#18100d";
+        ctx.beginPath();
+        ctx.moveTo(obs.x + obs.width / 2, obs.y + 4);
+        ctx.lineTo(obs.x + obs.width / 2, obs.y + obs.height - 4);
+        ctx.stroke();
+      } else if (kind === "statue") {
+        // Stone pedestal + eerie bust
+        ctx.fillStyle = "#26282d";
+        ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+        ctx.strokeStyle = "#4c525c";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+        ctx.beginPath();
+        ctx.arc(obs.x + obs.width / 2, obs.y + obs.height / 2, Math.min(obs.width, obs.height) * 0.28, 0, Math.PI * 2);
+        ctx.fillStyle = "#3c414a";
+        ctx.fill();
+      } else {
+        // Antique bookshelf
+        ctx.fillStyle = "#2b1a14";
+        ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+        ctx.strokeStyle = "#4f3224";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+        // Book spines
+        const colors = ["#5a2626", "#2c3e35", "#4c3b24", "#332c44"];
+        if (obs.height >= obs.width) {
+          let idx = 0;
+          for (let y = obs.y + 8; y < obs.y + obs.height - 10; y += 12) {
+            ctx.fillStyle = colors[idx % colors.length];
+            ctx.fillRect(obs.x + 6, y, obs.width - 12, 7);
+            idx++;
+          }
+        } else {
+          let idx = 0;
+          for (let x = obs.x + 8; x < obs.x + obs.width - 10; x += 12) {
+            ctx.fillStyle = colors[idx % colors.length];
+            ctx.fillRect(x, obs.y + 6, 7, obs.height - 12);
+            idx++;
+          }
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawLevelRoom(levelData, time) {
       if (!levelData) return;
 
-      // Draw start zone
-      const { start, exit, obstacles } = levelData;
+      const { start, exit, obstacles, hidingSpots, keys, lockedDoors } = levelData;
       ctx.save();
+
+      // Draw hiding spots (Wardrobes / Velvet Alcoves)
+      if (hidingSpots) {
+        for (const spot of hidingSpots) {
+          ctx.fillStyle = "rgba(38, 28, 48, 0.85)";
+          ctx.fillRect(spot.x, spot.y, spot.width, spot.height);
+          ctx.strokeStyle = "#8a7099";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 3]);
+          ctx.strokeRect(spot.x, spot.y, spot.width, spot.height);
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = "#cbb7d9";
+          ctx.font = "600 10px system-ui, -apple-system, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(spot.label.toUpperCase(), spot.x + spot.width / 2, spot.y + spot.height / 2 + 3);
+        }
+      }
+
+      // Draw start zone
       ctx.beginPath();
       ctx.arc(start.x, start.y, start.radius, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(91, 141, 239, 0.14)";
+      ctx.fillStyle = "rgba(212, 168, 83, 0.12)";
       ctx.fill();
       ctx.lineWidth = 2;
       ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = "#5b8def";
+      ctx.strokeStyle = "#b88f46";
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.fillStyle = "#9ec0ff";
-      ctx.font = "600 11px system-ui, -apple-system, sans-serif";
+      ctx.fillStyle = "#d8b979";
+      ctx.font = "600 11px Georgia, serif";
       ctx.textAlign = "center";
       ctx.fillText("START", start.x, start.y + start.radius + 16);
 
-      // Draw safe exit zone
-      ctx.fillStyle = "rgba(62, 207, 142, 0.18)";
+      // Draw safe exit door (ornate haunted manor door)
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetX = -3;
+      ctx.shadowOffsetY = 4;
+
+      // Emerald escape glow
+      const exitGlow = ctx.createRadialGradient(
+        exit.x + exit.width / 2,
+        exit.y + exit.height / 2,
+        10,
+        exit.x + exit.width / 2,
+        exit.y + exit.height / 2,
+        Math.max(exit.width, exit.height) * 0.85
+      );
+      exitGlow.addColorStop(0, "rgba(76, 212, 149, 0.28)");
+      exitGlow.addColorStop(1, "rgba(76, 212, 149, 0)");
+      ctx.fillStyle = exitGlow;
+      ctx.fillRect(exit.x - 16, exit.y - 16, exit.width + 32, exit.height + 32);
+
+      // Door frame & oak panels
+      ctx.fillStyle = "#2b1d14";
       ctx.fillRect(exit.x, exit.y, exit.width, exit.height);
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "#3ecf8e";
+      ctx.strokeStyle = "#4cd495";
+      ctx.lineWidth = 2.5;
       ctx.strokeRect(exit.x, exit.y, exit.width, exit.height);
 
-      ctx.fillStyle = "#7cf0bb";
-      ctx.font = "700 13px system-ui, -apple-system, sans-serif";
+      // Carved inner door panels
+      ctx.shadowColor = "transparent";
+      ctx.fillStyle = "#3b281c";
+      ctx.fillRect(exit.x + 7, exit.y + 8, exit.width - 14, exit.height / 2 - 12);
+      ctx.fillRect(exit.x + 7, exit.y + exit.height / 2 + 4, exit.width - 14, exit.height / 2 - 12);
+      ctx.strokeStyle = "#6e4b32";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(exit.x + 7, exit.y + 8, exit.width - 14, exit.height / 2 - 12);
+      ctx.strokeRect(exit.x + 7, exit.y + exit.height / 2 + 4, exit.width - 14, exit.height / 2 - 12);
+
+      // Brass doorknob
+      ctx.fillStyle = "#f2c15a";
+      ctx.beginPath();
+      ctx.arc(exit.x + 12, exit.y + exit.height / 2, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Clear EXIT plaque
+      ctx.fillStyle = "rgba(12, 26, 20, 0.85)";
+      ctx.fillRect(exit.x + 10, exit.y + exit.height / 2 - 11, exit.width - 20, 22);
+      ctx.fillStyle = "#8ff5c4";
+      ctx.font = "700 12px Georgia, serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText("EXIT", exit.x + exit.width / 2, exit.y + exit.height / 2);
-
-      // Draw room cover obstacles (highlight shifting obstacles)
+      ctx.restore();
       ctx.textBaseline = "alphabetic";
-      for (const obs of obstacles) {
-        const isShifting = Boolean(obs.shiftX || obs.shiftY);
-        ctx.fillStyle = isShifting ? "#2a2335" : "#1f2734";
-        ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = isShifting ? "#a78bfa" : "#3a4659";
-        ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+
+      // Draw locked doors
+      if (lockedDoors) {
+        for (const door of lockedDoors) {
+          if (door.unlocked) continue;
+          ctx.fillStyle = "#3a1e18";
+          ctx.fillRect(door.x, door.y, door.width, door.height);
+          ctx.strokeStyle = "#d49b42";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(door.x, door.y, door.width, door.height);
+
+          // Padlock icon
+          const cx = door.x + door.width / 2;
+          const cy = door.y + door.height / 2;
+          ctx.fillStyle = "#f2c15a";
+          ctx.beginPath();
+          ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
-      // Level label in top-left corner inside the room
-      ctx.fillStyle = "rgba(216, 224, 235, 0.75)";
-      ctx.font = "600 13px system-ui, -apple-system, sans-serif";
+      // Draw Brass Keys
+      if (keys) {
+        const bob = Math.sin(time * 0.005) * 3;
+        for (const keyItem of keys) {
+          if (keyItem.collected) continue;
+          const ky = keyItem.y + bob;
+          ctx.beginPath();
+          ctx.arc(keyItem.x, ky, keyItem.radius + 7, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(242, 193, 90, 0.22)";
+          ctx.fill();
+
+          ctx.strokeStyle = "#f7cf72";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(keyItem.x - 4, ky, 5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(keyItem.x + 1, ky);
+          ctx.lineTo(keyItem.x + 10, ky);
+          ctx.lineTo(keyItem.x + 10, ky + 4);
+          ctx.moveTo(keyItem.x + 6, ky);
+          ctx.lineTo(keyItem.x + 6, ky + 3);
+          ctx.stroke();
+        }
+      }
+
+      // Furniture & shifting gates with grounded drop shadow
+      for (const obs of obstacles) {
+        ctx.save();
+        ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+        ctx.fillRect(obs.x + 5, obs.y + 7, obs.width, obs.height);
+        ctx.restore();
+        drawFurnitureObstacle(obs, time);
+      }
+
+      // Top HUD bar inside room
+      ctx.fillStyle = "rgba(236, 224, 204, 0.9)";
+      ctx.font = "600 13px Georgia, serif";
       ctx.textAlign = "left";
-      ctx.fillText(`${levelData.name} — ${levelData.difficulty}`, ROOM_PADDING + 14, ROOM_PADDING + 24);
+      ctx.fillText(`${levelData.name} — ${levelData.difficulty}`, ROOM_PADDING + 14, ROOM_TOP + 20);
+
+      if (keys && keys.length > 0) {
+        const collectedCount = keys.filter((k) => k.collected).length;
+        ctx.fillStyle = "#f2c15a";
+        ctx.font = "600 12px system-ui, -apple-system, sans-serif";
+        ctx.fillText(`Keys: ${collectedCount}/${keys.length}`, ROOM_PADDING + 14, ROOM_TOP + 38);
+      }
+
+      if (timeRemaining !== null) {
+        const secs = Math.ceil(timeRemaining);
+        ctx.textAlign = "right";
+        ctx.font = "700 14px system-ui, -apple-system, sans-serif";
+        ctx.fillStyle = secs <= 10 ? "#ff6b6b" : secs <= 20 ? "#f2c15a" : "#e6dfd5";
+        ctx.fillText(`Time: ${secs}s`, canvas.width - ROOM_PADDING - 14, ROOM_TOP + 20);
+      }
+
+      if (hudBannerTimer > 0 && hudBannerText) {
+        ctx.textAlign = "center";
+        ctx.font = "700 14px Georgia, serif";
+        ctx.fillStyle = "#f7cf72";
+        ctx.fillText(hudBannerText, canvas.width / 2, ROOM_TOP + 22);
+      }
+
       ctx.restore();
     }
 
@@ -734,9 +1171,18 @@
         creature.waypoints = levelData.creature.waypoints;
         creature.radius = levelData.creature.radius;
         creature.speed = levelData.creature.speed;
+        creature.pauseDuration = levelData.creature.pauseDuration || 0;
+        creature.pauseTimer = 0;
         creature.x = creature.waypoints[0].x;
         creature.y = creature.waypoints[0].y;
         creature.waypointIndex = creature.waypoints.length > 1 ? 1 : 0;
+        creature.stridePhase = 0;
+        if (creature.waypoints.length > 1) {
+          creature.angle = Math.atan2(
+            creature.waypoints[1].y - creature.waypoints[0].y,
+            creature.waypoints[1].x - creature.waypoints[0].x
+          );
+        }
       } else {
         creature.waypoints = [];
       }
@@ -767,6 +1213,11 @@
     function updateCreature(dt) {
       if (gameState !== "playing" || creature.waypoints.length < 2) return;
 
+      if (creature.pauseTimer > 0) {
+        creature.pauseTimer -= dt;
+        return;
+      }
+
       const target = creature.waypoints[creature.waypointIndex];
       const dx = target.x - creature.x;
       const dy = target.y - creature.y;
@@ -777,7 +1228,10 @@
         creature.x = target.x;
         creature.y = target.y;
         creature.waypointIndex = (creature.waypointIndex + 1) % creature.waypoints.length;
+        creature.pauseTimer = creature.pauseDuration;
       } else {
+        creature.angle = Math.atan2(dy, dx);
+        creature.stridePhase += dt * 7;
         creature.x += (dx / dist) * step;
         creature.y += (dy / dist) * step;
       }
@@ -790,54 +1244,204 @@
       }
     }
 
-    function drawCreature() {
+    function drawCreature(time) {
       if (creature.waypoints.length === 0) return;
 
       ctx.save();
-      // Subtle patrol route indicator
+      // Subtle eerie patrol trail
       ctx.beginPath();
       ctx.moveTo(creature.waypoints[0].x, creature.waypoints[0].y);
       for (let i = 1; i < creature.waypoints.length; i++) {
         ctx.lineTo(creature.waypoints[i].x, creature.waypoints[i].y);
       }
-      ctx.strokeStyle = "rgba(235, 87, 87, 0.28)";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = "rgba(180, 48, 48, 0.22)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 7]);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Creature danger aura
+      // Crimson stalking aura
+      const pulse = 0.16 + Math.sin(time * 0.006) * 0.05;
+      const aura = ctx.createRadialGradient(
+        creature.x,
+        creature.y,
+        4,
+        creature.x,
+        creature.y,
+        creature.radius + 24
+      );
+      aura.addColorStop(0, `rgba(185, 28, 28, ${pulse + 0.14})`);
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.arc(creature.x, creature.y, creature.radius + 8, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(235, 87, 87, 0.2)";
+      ctx.arc(creature.x, creature.y, creature.radius + 24, 0, Math.PI * 2);
       ctx.fill();
 
-      // Creature body
+      // Detailed 3/4 Upright 2D Mansion Stalker Artwork
+      const facing = Math.cos(creature.angle) >= 0 ? 1 : -1;
+      const walk = Math.sin(creature.stridePhase);
+      const bob = Math.abs(Math.cos(creature.stridePhase)) * 2;
+      const legSwing = walk * 6;
+      const armReach = Math.sin(creature.stridePhase * 0.8) * 3;
+
+      // Grounded shadow beneath feet
+      ctx.fillStyle = "rgba(0, 0, 0, 0.58)";
       ctx.beginPath();
-      ctx.arc(creature.x, creature.y, creature.radius, 0, Math.PI * 2);
-      ctx.fillStyle = "#d94848";
+      ctx.ellipse(creature.x, creature.y + 16, 15, 6.5, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "#ff9a9a";
+
+      ctx.translate(creature.x, creature.y - bob);
+      ctx.scale(facing, 1);
+
+      // Trailing tattered cloak behind back
+      ctx.fillStyle = "#160a10";
+      ctx.beginPath();
+      ctx.moveTo(-4, -13);
+      ctx.quadraticCurveTo(-18, -2, -20, 12);
+      ctx.lineTo(-13, 10);
+      ctx.lineTo(-9, 14);
+      ctx.lineTo(-3, 9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#4d1a26";
+      ctx.lineWidth = 1.2;
       ctx.stroke();
+
+      // Striding gaunt legs & dark boots
+      ctx.strokeStyle = "#2b1c22";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-3, 6);
+      ctx.lineTo(-4 - legSwing * 0.5, 16);
+      ctx.moveTo(3, 6);
+      ctx.lineTo(4 + legSwing * 0.5, 16);
+      ctx.stroke();
+
+      ctx.fillStyle = "#120c0f";
+      ctx.beginPath();
+      ctx.ellipse(-4 - legSwing * 0.5, 16.5, 4, 2.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(4 + legSwing * 0.5, 16.5, 4, 2.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Back arm reaching forward with claws
+      ctx.strokeStyle = "#5c4a4c";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(4, -8);
+      ctx.lineTo(13, -5 + armReach * 0.4);
+      ctx.lineTo(19, -2 + armReach);
+      ctx.stroke();
+
+      // Hunched tattered Victorian coat torso
+      ctx.fillStyle = "#29141b";
+      ctx.beginPath();
+      ctx.moveTo(-9, -11);
+      ctx.quadraticCurveTo(0, -14, 9, -9);
+      ctx.lineTo(10, 8);
+      ctx.lineTo(4, 11);
+      ctx.lineTo(0, 8);
+      ctx.lineTo(-5, 11);
+      ctx.lineTo(-10, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#5e2430";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Torn rib/scarred vest detail
+      ctx.strokeStyle = "#7a303a";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-3, -6);
+      ctx.lineTo(4, -5);
+      ctx.moveTo(-2, -2);
+      ctx.lineTo(5, -1);
+      ctx.stroke();
+
+      // Pale gaunt neck & skull-like face
+      ctx.fillStyle = "#8f7e79";
+      ctx.fillRect(-1, -15, 5, 5);
+
+      ctx.fillStyle = "#bfb0a8";
+      ctx.beginPath();
+      ctx.ellipse(3, -19, 7.2, 8.2, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#3a282b";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Wispy dark hair & tattered hood rim
+      ctx.fillStyle = "#180d12";
+      ctx.beginPath();
+      ctx.arc(1.5, -21, 7.4, Math.PI * 0.8, Math.PI * 1.95);
+      ctx.fill();
+
+      // Sunken eye sockets & glowing crimson eyes
+      ctx.fillStyle = "#2e181d";
+      ctx.beginPath();
+      ctx.ellipse(5.5, -19.5, 3, 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ff2e2e";
+      ctx.shadowColor = "#ff2e2e";
+      ctx.shadowBlur = 7;
+      ctx.beginPath();
+      ctx.arc(6.2, -19.5, 1.8, 0, Math.PI * 2);
+      ctx.arc(2.2, -19.5, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Gaunt grimace
+      ctx.strokeStyle = "#381c21";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(2, -14.5);
+      ctx.lineTo(7, -15);
+      ctx.stroke();
+
+      // Front clawed arm
+      ctx.strokeStyle = "#7a6666";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(-2, -6);
+      ctx.lineTo(8, -1 - armReach * 0.4);
+      ctx.lineTo(16, 3 - armReach);
+      ctx.stroke();
+
+      // Sharp pale claws
+      ctx.strokeStyle = "#e3d1d1";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(16, 3 - armReach);
+      ctx.lineTo(20, 1 - armReach);
+      ctx.moveTo(16, 3 - armReach);
+      ctx.lineTo(20, 4 - armReach);
+      ctx.stroke();
+
       ctx.restore();
     }
 
     function checkCreatureCollision() {
       if (gameState !== "playing" || creature.waypoints.length === 0) return;
+      if (player.hidden) return;
 
       const dx = player.x - creature.x;
       const dy = player.y - creature.y;
-      const minDist = player.radius + creature.radius;
+      const minDist = player.radius + creature.radius - 2;
 
       if (dx * dx + dy * dy <= minDist * minDist) {
-        triggerLoseState();
+        triggerLoseState("The mansion stalker caught you on its patrol.");
       }
     }
 
-    function triggerLoseState() {
+    function triggerLoseState(reason) {
       gameState = "lost";
       pressedKeys.clear();
+      const msgEl = losePanel.querySelector(".overlay-message");
+      if (msgEl && reason) {
+        msgEl.textContent = reason;
+      }
       losePanel.classList.remove("hidden");
     }
 
@@ -875,70 +1479,413 @@
       winPanel.classList.remove("hidden");
     }
 
-    function drawPlayer() {
+    function drawPlayer(time) {
       ctx.save();
+
+      // Handheld lantern light cone (dimmed when hiding)
+      if (!player.hidden) {
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        ctx.rotate(player.angle);
+        const coneGrad = ctx.createRadialGradient(10, 0, 4, 10, 0, 155);
+        coneGrad.addColorStop(0, "rgba(255, 220, 140, 0.32)");
+        coneGrad.addColorStop(0.55, "rgba(255, 195, 100, 0.11)");
+        coneGrad.addColorStop(1, "rgba(255, 195, 100, 0)");
+        ctx.fillStyle = coneGrad;
+        ctx.beginPath();
+        ctx.moveTo(8, 0);
+        ctx.arc(8, 0, 155, -0.5, 0.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Grounded shadow beneath boots
+      ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
       ctx.beginPath();
-      ctx.arc(player.x, player.y, player.radius + 4, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(91, 141, 239, 0.22)";
+      ctx.ellipse(player.x, player.y + 15, 12, 5.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
+      const walk = player.moving ? Math.sin(player.stridePhase) : 0;
+      const bob = player.moving ? Math.abs(Math.cos(player.stridePhase)) * 1.8 : 0;
+      const legSwing = walk * 5.5;
+      const armSwing = walk * 4;
+
+      ctx.save();
+      ctx.translate(player.x, player.y - bob);
+      ctx.scale(player.facing, 1);
+      if (player.hidden) {
+        ctx.globalAlpha = 0.48;
+      }
+
+      // Walking legs & leather boots
+      ctx.strokeStyle = "#1f242e";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
-      ctx.fillStyle = "#5b8def";
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "#cfe0ff";
+      ctx.moveTo(-3, 5);
+      ctx.lineTo(-3 - legSwing * 0.55, 15);
+      ctx.moveTo(3, 5);
+      ctx.lineTo(3 + legSwing * 0.55, 15);
       ctx.stroke();
+
+      ctx.fillStyle = "#14100e";
+      ctx.beginPath();
+      ctx.ellipse(-3 - legSwing * 0.55, 15.5, 3.8, 2, 0, 0, Math.PI * 2);
+      ctx.ellipse(3 + legSwing * 0.55, 15.5, 3.8, 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Swinging back arm
+      ctx.strokeStyle = "#3f5369";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(-5, -7);
+      ctx.lineTo(-8 - armSwing * 0.5, 2);
+      ctx.stroke();
+
+      // Tailored Investigator Trench Coat (body + coat tails + belt)
+      ctx.fillStyle = "#3a4f66";
+      ctx.beginPath();
+      ctx.moveTo(-7, -10);
+      ctx.lineTo(7, -10);
+      ctx.lineTo(9, 8);
+      ctx.lineTo(-9, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#95b5d6";
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      // Coat belt & brass buckle
+      ctx.fillStyle = "#261d17";
+      ctx.fillRect(-8, 0, 16, 2.5);
+      ctx.fillStyle = "#d9ad5b";
+      ctx.fillRect(0, -0.3, 3, 3);
+
+      // Coat lapels & shirt collar
+      ctx.fillStyle = "#e6dfd5";
+      ctx.beginPath();
+      ctx.moveTo(-2, -10);
+      ctx.lineTo(3, -10);
+      ctx.lineTo(0.5, -5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Neck & Detailed Face
+      ctx.fillStyle = "#d1a37e";
+      ctx.fillRect(-1.5, -14, 4, 4);
+
+      ctx.fillStyle = "#e6bc98";
+      ctx.beginPath();
+      ctx.ellipse(1, -18.5, 6.2, 6.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#8a6246";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Eyes & brows
+      ctx.fillStyle = "#1c1816";
+      ctx.beginPath();
+      ctx.arc(3.4, -18.8, 1.1, 0, Math.PI * 2);
+      ctx.arc(0.4, -18.8, 1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hair & Classic Detective Fedora
+      ctx.fillStyle = "#2e221b";
+      ctx.beginPath();
+      ctx.arc(-0.5, -20.5, 6.2, Math.PI * 0.85, Math.PI * 1.9);
+      ctx.fill();
+
+      ctx.fillStyle = "#2a2320";
+      ctx.beginPath();
+      ctx.ellipse(0.5, -22.5, 9.5, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#3b312c";
+      ctx.beginPath();
+      ctx.roundRect(-4.5, -27.5, 10, 5.2, 2);
+      ctx.fill();
+      ctx.fillStyle = "#7a5330";
+      ctx.fillRect(-4.5, -23.5, 10, 1.4);
+
+      // Front arm holding glowing brass hurricane lantern
+      ctx.strokeStyle = "#4d6782";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(6, -7);
+      ctx.lineTo(11, -1 + armSwing * 0.25);
+      ctx.stroke();
+
+      ctx.fillStyle = "#e6bc98";
+      ctx.beginPath();
+      ctx.arc(11.5, -0.5 + armSwing * 0.25, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (!player.hidden) {
+        const flicker = 0.88 + Math.sin(time * 0.02) * 0.12;
+        const ly = 4 + armSwing * 0.25;
+        ctx.fillStyle = "#6e4e24";
+        ctx.fillRect(9.5, ly - 3, 5, 7);
+        ctx.fillStyle = `rgba(255, 224, 128, ${flicker})`;
+        ctx.fillRect(10.5, ly - 1.5, 3, 4);
+      }
+
+      ctx.restore();
+
+      if (player.hidden) {
+        ctx.fillStyle = "#d6c2e8";
+        ctx.font = "700 11px system-ui, -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("HIDDEN", player.x, player.y - player.radius - 16);
+      }
+
       ctx.restore();
     }
 
+    // Cached static Haunted Mansion room base (wallpaper, wood-panelled wainscoting, textured oak floor, patterned rug, tall moonlit windows, portraits)
+    let mansionBgCanvas = null;
+
+    function buildMansionBackground() {
+      const bg = document.createElement("canvas");
+      bg.width = canvas.width;
+      bg.height = canvas.height;
+      const bctx = bg.getContext("2d");
+
+      const w = bg.width;
+      const h = bg.height;
+      const rx = ROOM_PADDING;
+      const ry = ROOM_TOP;
+      const rw = w - ROOM_PADDING * 2;
+      const rh = h - ROOM_TOP - ROOM_PADDING;
+
+      // Outer dark Victorian wallpaper base
+      bctx.fillStyle = "#1c1014";
+      bctx.fillRect(0, 0, w, h);
+
+      // Subtle vertical Victorian damask stripe pattern on walls
+      bctx.fillStyle = "rgba(58, 26, 34, 0.45)";
+      for (let x = 0; x < w; x += 16) {
+        bctx.fillRect(x, 0, 6, h);
+      }
+
+      // Crown molding & wood-panelled wainscoting along top interior wall
+      bctx.fillStyle = "#2b1a12";
+      bctx.fillRect(0, 0, w, 6);
+      bctx.fillRect(0, ry - 18, w, 18);
+      bctx.strokeStyle = "#4d3222";
+      bctx.lineWidth = 1.5;
+      for (let x = rx; x < rx + rw; x += 64) {
+        bctx.strokeRect(x + 4, ry - 15, 56, 12);
+      }
+      bctx.fillRect(0, ry + rh, w, 10);
+
+      // Textured aged hardwood floorboards (staggered planks + wood grain streaks)
+      bctx.fillStyle = "#1d130e";
+      bctx.fillRect(rx, ry, rw, rh);
+
+      const plankH = 20;
+      const plankW = 92;
+      for (let row = 0; row * plankH < rh; row++) {
+        const y = ry + row * plankH;
+        const offset = (row % 2) * (plankW / 2);
+        for (let col = -1; col * plankW < rw; col++) {
+          const px = Math.max(rx, rx + col * plankW + offset);
+          const pw = Math.min(rx + rw, rx + (col + 1) * plankW + offset) - px;
+          if (pw <= 0) continue;
+
+          const tone = ((row * 7 + col * 13) % 7) - 3;
+          bctx.fillStyle = `rgb(${34 + tone}, ${22 + Math.floor(tone * 0.7)}, ${16 + Math.floor(tone * 0.5)})`;
+          bctx.fillRect(px, y, pw, plankH);
+
+          // Subtle wood-grain streaks inside each plank
+          bctx.strokeStyle = "rgba(18, 10, 7, 0.45)";
+          bctx.lineWidth = 1;
+          bctx.beginPath();
+          bctx.moveTo(px + 6, y + 6);
+          bctx.lineTo(px + pw - 8, y + 7);
+          bctx.moveTo(px + 12, y + 14);
+          bctx.lineTo(px + pw - 14, y + 13);
+          bctx.stroke();
+
+          // Plank seam
+          bctx.strokeStyle = "rgba(7, 4, 3, 0.75)";
+          bctx.strokeRect(px, y, pw, plankH);
+        }
+      }
+
+      // Grand patterned Victorian area rug with fringed edges
+      const rugX = rx + 115;
+      const rugY = ry + 56;
+      const rugW = rw - 230;
+      const rugH = rh - 112;
+
+      bctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+      bctx.fillRect(rugX + 4, rugY + 5, rugW, rugH);
+
+      bctx.fillStyle = "#331419";
+      bctx.fillRect(rugX, rugY, rugW, rugH);
+      bctx.strokeStyle = "#7a5330";
+      bctx.lineWidth = 3;
+      bctx.strokeRect(rugX + 7, rugY + 7, rugW - 14, rugH - 14);
+      bctx.strokeStyle = "#4d2128";
+      bctx.lineWidth = 2;
+      bctx.strokeRect(rugX + 16, rugY + 16, rugW - 32, rugH - 32);
+
+      // Rug fringe along left & right edges
+      bctx.strokeStyle = "#a38d6d";
+      bctx.lineWidth = 1;
+      for (let fy = rugY + 4; fy < rugY + rugH - 2; fy += 5) {
+        bctx.beginPath();
+        bctx.moveTo(rugX - 5, fy);
+        bctx.lineTo(rugX, fy);
+        bctx.moveTo(rugX + rugW, fy);
+        bctx.lineTo(rugX + rugW + 5, fy);
+        bctx.stroke();
+      }
+
+      // Rug central medallion motif
+      bctx.save();
+      bctx.translate(w / 2, ry + rh / 2);
+      bctx.fillStyle = "#441c23";
+      bctx.beginPath();
+      bctx.ellipse(0, 0, 96, 52, 0, 0, Math.PI * 2);
+      bctx.fill();
+      bctx.strokeStyle = "#875f38";
+      bctx.lineWidth = 1.8;
+      bctx.stroke();
+      bctx.beginPath();
+      bctx.ellipse(0, 0, 62, 30, 0, 0, Math.PI * 2);
+      bctx.strokeStyle = "#5c2a32";
+      bctx.stroke();
+      bctx.restore();
+
+      // Tall arched mullioned windows on top wallpapered wall with cool moonlight shafts
+      const windowXs = [210, 480, 750];
+      for (const wx of windowXs) {
+        bctx.fillStyle = "#16263d";
+        bctx.fillRect(wx - 28, 8, 56, ry - 10);
+        bctx.fillStyle = "#2b4970";
+        bctx.fillRect(wx - 24, 12, 48, ry - 16);
+        bctx.strokeStyle = "#4a3325";
+        bctx.lineWidth = 2.5;
+        bctx.strokeRect(wx - 28, 8, 56, ry - 10);
+
+        // Window mullions
+        bctx.lineWidth = 1.5;
+        bctx.beginPath();
+        bctx.moveTo(wx, 8);
+        bctx.lineTo(wx, ry - 2);
+        bctx.moveTo(wx - 28, (ry + 6) / 2);
+        bctx.lineTo(wx + 28, (ry + 6) / 2);
+        bctx.stroke();
+
+        // Diagonal cool moonlight shaft onto floorboards & rug
+        const moonGrad = bctx.createLinearGradient(wx, ry, wx + 55, ry + 250);
+        moonGrad.addColorStop(0, "rgba(130, 175, 235, 0.25)");
+        moonGrad.addColorStop(0.7, "rgba(120, 165, 225, 0.08)");
+        moonGrad.addColorStop(1, "rgba(120, 165, 225, 0)");
+        bctx.fillStyle = moonGrad;
+        bctx.beginPath();
+        bctx.moveTo(wx - 26, ry);
+        bctx.lineTo(wx + 26, ry);
+        bctx.lineTo(wx + 86, ry + 250);
+        bctx.lineTo(wx + 12, ry + 250);
+        bctx.closePath();
+        bctx.fill();
+      }
+
+      // Gold-framed Victorian portraits on the wallpapered top wall
+      const portraitXs = [120, 345, 615, 840];
+      for (const px of portraitXs) {
+        bctx.fillStyle = "#9c7838";
+        bctx.fillRect(px - 19, 10, 38, 34);
+        bctx.strokeStyle = "#5c421a";
+        bctx.lineWidth = 1.5;
+        bctx.strokeRect(px - 19, 10, 38, 34);
+
+        bctx.fillStyle = "#19151d";
+        bctx.fillRect(px - 14, 14, 28, 26);
+        // Painted Victorian bust silhouette
+        bctx.fillStyle = "#8a756d";
+        bctx.beginPath();
+        bctx.arc(px, 23, 4.2, 0, Math.PI * 2);
+        bctx.fill();
+        bctx.fillStyle = "#3c323b";
+        bctx.fillRect(px - 7, 28, 14, 10);
+      }
+
+      // Ambient occlusion shadow along top wall baseboard
+      const wallShadow = bctx.createLinearGradient(0, ry, 0, ry + 24);
+      wallShadow.addColorStop(0, "rgba(0, 0, 0, 0.55)");
+      wallShadow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      bctx.fillStyle = wallShadow;
+      bctx.fillRect(rx, ry, rw, 24);
+
+      // Inner room molding border
+      bctx.strokeStyle = "#4b3326";
+      bctx.lineWidth = 4;
+      bctx.strokeRect(rx, ry, rw, rh);
+
+      return bg;
+    }
+
     function drawDarkRoom(time) {
+      if (!mansionBgCanvas) {
+        mansionBgCanvas = buildMansionBackground();
+      }
+
       const w = canvas.width;
       const h = canvas.height;
-
-      // Clear previous frame
-      ctx.clearRect(0, 0, w, h);
-
-      // Outer wall background
-      ctx.fillStyle = "#0b0e13";
-      ctx.fillRect(0, 0, w, h);
-
-      // Inner room floor
       const rx = ROOM_PADDING;
-      const ry = ROOM_PADDING;
+      const ry = ROOM_TOP;
       const rw = w - ROOM_PADDING * 2;
-      const rh = h - ROOM_PADDING * 2;
+      const rh = h - ROOM_TOP - ROOM_PADDING;
 
-      ctx.fillStyle = "#141922";
-      ctx.fillRect(rx, ry, rw, rh);
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(mansionBgCanvas, 0, 0);
 
-      // Subtle floor tile grid
-      ctx.strokeStyle = "#1d2430";
-      ctx.lineWidth = 1;
-      for (let x = rx + TILE_SIZE; x < rx + rw; x += TILE_SIZE) {
+      // Flickering warm candlelight sconces
+      const levelData = getCurrentLevelData();
+      const candles = (levelData && levelData.candles) || [
+        { x: 64, y: 64 },
+        { x: 896, y: 64 },
+        { x: 64, y: 476 },
+        { x: 896, y: 476 }
+      ];
+      for (let i = 0; i < candles.length; i++) {
+        const c = candles[i];
+        const flicker =
+          0.14 +
+          Math.sin(time * 0.008 + i * 2.1) * 0.03 +
+          Math.sin(time * 0.023 + i * 4.7) * 0.02;
+        const glow = ctx.createRadialGradient(c.x, c.y, 4, c.x, c.y, 140);
+        glow.addColorStop(0, `rgba(255, 180, 80, ${flicker + 0.16})`);
+        glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.moveTo(x, ry);
-        ctx.lineTo(x, ry + rh);
-        ctx.stroke();
-      }
-      for (let y = ry + TILE_SIZE; y < ry + rh; y += TILE_SIZE) {
+        ctx.arc(c.x, c.y, 140, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffe099";
         ctx.beginPath();
-        ctx.moveTo(rx, y);
-        ctx.lineTo(rx + rw, y);
-        ctx.stroke();
+        ctx.arc(c.x, c.y, 3.2, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      // Room wall border
-      ctx.strokeStyle = "#2f3847";
-      ctx.lineWidth = 4;
-      ctx.strokeRect(rx, ry, rw, rh);
+      // Drifting dust motes in the moonlight
+      ctx.fillStyle = "rgba(205, 220, 245, 0.25)";
+      for (let m = 0; m < 14; m++) {
+        const mx = rx + ((m * 97 + time * 0.012) % rw);
+        const my = ry + ((m * 53 + Math.sin(time * 0.0015 + m) * 18 + 200) % rh);
+        ctx.beginPath();
+        ctx.arc(mx, my, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-      // Subtle pulsing ambient light to show the loop is active
-      const pulse = 0.08 + Math.sin(time * 0.002) * 0.02;
-      const gradient = ctx.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, w * 0.55);
-      gradient.addColorStop(0, `rgba(180, 200, 230, ${pulse})`);
-      gradient.addColorStop(1, "rgba(0, 0, 0, 0.55)");
-      ctx.fillStyle = gradient;
+      // Balanced mansion shadow vignette (keeps gameplay readable)
+      const vignette = ctx.createRadialGradient(w / 2, h / 2, 160, w / 2, h / 2, w * 0.62);
+      vignette.addColorStop(0, "rgba(0, 0, 0, 0)");
+      vignette.addColorStop(1, "rgba(0, 0, 0, 0.50)");
+      ctx.fillStyle = vignette;
       ctx.fillRect(rx, ry, rw, rh);
     }
 
@@ -958,9 +1905,9 @@
       checkExitCollision();
       drawDarkRoom(timestamp);
       if (gameState === "playing" || gameState === "lost" || gameState === "won") {
-        drawLevelRoom(getCurrentLevelData());
-        drawCreature();
-        drawPlayer();
+        drawLevelRoom(getCurrentLevelData(), timestamp);
+        drawCreature(timestamp);
+        drawPlayer(timestamp);
       }
 
       requestAnimationFrame(gameLoop);
@@ -1034,6 +1981,7 @@
       currentLevel = level;
       levelTime = 0;
       gameState = "playing";
+      resetLevelState(getCurrentLevelData());
       resetPlayer();
       resetCreature();
       dashboard.classList.add("hidden");
@@ -1061,26 +2009,6 @@
       localStorage.removeItem(PROGRESS_STORAGE_KEY);
       saveCompletedLevels();
       updateProgressDisplay();
-
-    function startLevel(level) {
-      currentLevel = level;
-      levelTime = 0;
-      gameState = "playing";
-      resetPlayer();
-      resetCreature();
-      dashboard.classList.add("hidden");
-      howToPlayPanel.classList.add("hidden");
-      losePanel.classList.add("hidden");
-      winPanel.classList.add("hidden");
-    }
-
-    levelButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (btn.disabled) return;
-        const level = Number(btn.dataset.level);
-        startLevel(level);
-      });
-    });
     });
 
     const howToPlayBtn = document.getElementById("how-to-play-btn");
