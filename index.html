@@ -337,12 +337,25 @@
     const ROOM_PADDING = 32;
     const TILE_SIZE = 48;
 
+    const LEVELS = {
+      1: {
+        name: "Level 1",
+        difficulty: "Easy",
+        start: { x: 96, y: 270, radius: 24 },
+        exit: { x: 828, y: 210, width: 68, height: 120 },
+        obstacles: [
+          { x: 380, y: 120, width: 56, height: 120 },
+          { x: 540, y: 300, width: 56, height: 120 }
+        ]
+      }
+    };
+
     let gameState = "title";
     let currentLevel = null;
 
     const player = {
-      x: ROOM_PADDING + 48,
-      y: canvas.height / 2,
+      x: 96,
+      y: 270,
       radius: 14,
       speed: 220
     };
@@ -381,10 +394,39 @@
       pressedKeys.clear();
     });
 
+    function getCurrentLevelData() {
+      return currentLevel ? LEVELS[currentLevel] || LEVELS[1] : null;
+    }
+
     function resetPlayer() {
-      player.x = ROOM_PADDING + 48;
-      player.y = canvas.height / 2;
+      const levelData = getCurrentLevelData();
+      if (levelData) {
+        player.x = levelData.start.x;
+        player.y = levelData.start.y;
+      } else {
+        player.x = ROOM_PADDING + 48;
+        player.y = canvas.height / 2;
+      }
       pressedKeys.clear();
+    }
+
+    function resolveCircleRectCollision(circle, rect) {
+      const closestX = Math.max(rect.x, Math.min(circle.x, rect.x + rect.width));
+      const closestY = Math.max(rect.y, Math.min(circle.y, rect.y + rect.height));
+      const dx = circle.x - closestX;
+      const dy = circle.y - closestY;
+      const distSq = dx * dx + dy * dy;
+
+      if (distSq >= circle.radius * circle.radius) return;
+
+      if (distSq > 0.0001) {
+        const dist = Math.sqrt(distSq);
+        const overlap = circle.radius - dist;
+        circle.x += (dx / dist) * overlap;
+        circle.y += (dy / dist) * overlap;
+      } else {
+        circle.x = rect.x - circle.radius;
+      }
     }
 
     function updatePlayer(dt) {
@@ -414,6 +456,65 @@
 
       player.x = Math.max(minX, Math.min(maxX, player.x));
       player.y = Math.max(minY, Math.min(maxY, player.y));
+
+      const levelData = getCurrentLevelData();
+      if (levelData && levelData.obstacles) {
+        for (const obstacle of levelData.obstacles) {
+          resolveCircleRectCollision(player, obstacle);
+        }
+      }
+    }
+
+    function drawLevelRoom(levelData) {
+      if (!levelData) return;
+
+      // Draw start zone
+      const { start, exit, obstacles } = levelData;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(start.x, start.y, start.radius, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(91, 141, 239, 0.14)";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "#5b8def";
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#9ec0ff";
+      ctx.font = "600 11px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("START", start.x, start.y + start.radius + 16);
+
+      // Draw safe exit zone
+      ctx.fillStyle = "rgba(62, 207, 142, 0.18)";
+      ctx.fillRect(exit.x, exit.y, exit.width, exit.height);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#3ecf8e";
+      ctx.strokeRect(exit.x, exit.y, exit.width, exit.height);
+
+      ctx.fillStyle = "#7cf0bb";
+      ctx.font = "700 13px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("EXIT", exit.x + exit.width / 2, exit.y + exit.height / 2);
+
+      // Draw spacious room cover obstacles
+      ctx.textBaseline = "alphabetic";
+      for (const obs of obstacles) {
+        ctx.fillStyle = "#1f2734";
+        ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#3a4659";
+        ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+      }
+
+      // Level label in top-left corner inside the room
+      ctx.fillStyle = "rgba(216, 224, 235, 0.75)";
+      ctx.font = "600 13px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(`${levelData.name} — ${levelData.difficulty}`, ROOM_PADDING + 14, ROOM_PADDING + 24);
+      ctx.restore();
     }
 
     function drawPlayer() {
@@ -495,6 +596,7 @@
       updatePlayer(dt);
       drawDarkRoom(timestamp);
       if (gameState === "playing") {
+        drawLevelRoom(getCurrentLevelData());
         drawPlayer();
       }
 
