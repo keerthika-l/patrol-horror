@@ -413,9 +413,9 @@
         start: { x: 86, y: 286, radius: 24 },
         exit: { x: 836, y: 226, width: 60, height: 120 },
         obstacles: [
-          { x: 310, y: 120, width: 62, height: 145, kind: "bookshelf" },
-          { x: 540, y: 300, width: 62, height: 145, kind: "table" },
-          { x: 425, y: 250, width: 52, height: 56, kind: "statue" }
+          { x: 300, y: 118, width: 60, height: 135, kind: "bookshelf" },
+          { x: 455, y: 120, baseY: 120, width: 48, height: 130, shiftY: 185, period: 4.2, phase: 0, kind: "gate" },
+          { x: 585, y: 305, width: 60, height: 135, kind: "table" }
         ],
         hidingSpots: [
           { x: 205, y: 78, width: 62, height: 42, label: "Wardrobe" }
@@ -428,16 +428,19 @@
           { x: 64, y: 476 },
           { x: 896, y: 476 }
         ],
-        creature: {
-          radius: 18,
-          speed: 115,
-          pauseDuration: 0.35,
-          waypoints: [
-            { x: 465, y: 115 },
-            { x: 675, y: 285 },
-            { x: 465, y: 455 }
-          ]
-        }
+        creatures: [
+          {
+            radius: 18,
+            speed: 125,
+            pauseDuration: 0.25,
+            waypoints: [
+              { x: 245, y: 145 },
+              { x: 715, y: 145 },
+              { x: 715, y: 435 },
+              { x: 245, y: 435 }
+            ]
+          }
+        ]
       },
       2: {
         name: "Level 2: The Dining Hall",
@@ -464,28 +467,30 @@
           { x: 460, y: 279 },
           { x: 896, y: 476 }
         ],
-        creature: {
-          radius: 18,
-          speed: 160,
-          pauseDuration: 0.25,
-          waypoints: [
-            { x: 215, y: 195 },
-            { x: 750, y: 195 },
-            { x: 750, y: 360 },
-            { x: 215, y: 360 }
-          ]
-        }
+        creatures: [
+          {
+            radius: 18,
+            speed: 165,
+            pauseDuration: 0.25,
+            waypoints: [
+              { x: 215, y: 195 },
+              { x: 750, y: 195 },
+              { x: 750, y: 360 },
+              { x: 215, y: 360 }
+            ]
+          }
+        ]
       },
       3: {
         name: "Level 3: The Library",
         difficulty: "Medium",
-        timeLimit: 55,
+        timeLimit: null,
         start: { x: 86, y: 115, radius: 24 },
         exit: { x: 836, y: 386, width: 60, height: 100 },
         obstacles: [
           { x: 205, y: 115, width: 56, height: 150, kind: "bookshelf" },
           { x: 205, y: 335, width: 56, height: 125, kind: "bookshelf" },
-          { x: 448, y: 140, baseY: 140, width: 58, height: 160, shiftY: 110, period: 4.2, phase: 0, kind: "bookshelf" },
+          { x: 448, y: 185, width: 60, height: 185, kind: "bookshelf" },
           { x: 685, y: 115, width: 56, height: 125, kind: "bookshelf" },
           { x: 685, y: 305, width: 56, height: 155, kind: "bookshelf" }
         ],
@@ -504,30 +509,47 @@
           { x: 480, y: 80 },
           { x: 896, y: 80 }
         ],
-        creature: {
-          radius: 18,
-          speed: 185,
-          pauseDuration: 0.2,
-          waypoints: [
-            { x: 356, y: 115 },
-            { x: 356, y: 445 },
-            { x: 598, y: 445 },
-            { x: 598, y: 115 },
-            { x: 356, y: 285 },
-            { x: 598, y: 285 }
-          ]
-        }
+        creatures: [
+          {
+            radius: 18,
+            speed: 165,
+            pauseDuration: 0.2,
+            waypoints: [
+              { x: 165, y: 295 },
+              { x: 356, y: 295 },
+              { x: 356, y: 115 },
+              { x: 598, y: 115 },
+              { x: 598, y: 295 },
+              { x: 356, y: 445 },
+              { x: 165, y: 445 }
+            ]
+          },
+          {
+            radius: 18,
+            speed: 175,
+            pauseDuration: 0.2,
+            waypoints: [
+              { x: 598, y: 445 },
+              { x: 356, y: 445 },
+              { x: 356, y: 115 },
+              { x: 598, y: 115 },
+              { x: 768, y: 115 },
+              { x: 768, y: 280 },
+              { x: 598, y: 280 }
+            ]
+          }
+        ]
       },
       4: {
         name: "Level 4: The Gallery",
         difficulty: "Hard",
-        timeLimit: 50,
+        timeLimit: 45,
         start: { x: 86, y: 286, radius: 24 },
         exit: { x: 836, y: 226, width: 60, height: 120 },
         obstacles: [
-          { x: 255, y: 118, baseY: 118, width: 48, height: 130, shiftY: 185, period: 3.6, phase: 0, kind: "gate" },
-          { x: 452, y: 303, baseY: 303, width: 48, height: 130, shiftY: -185, period: 3.6, phase: Math.PI / 2, kind: "gate" },
-          { x: 648, y: 118, baseY: 118, width: 48, height: 130, shiftY: 185, period: 3.6, phase: Math.PI, kind: "gate" },
+          { x: 255, y: 118, baseY: 118, width: 48, height: 130, shiftY: 185, period: 3.4, phase: 0, kind: "gate" },
+          { x: 452, y: 303, baseY: 303, width: 48, height: 130, shiftY: -185, period: 3.4, phase: Math.PI / 2, kind: "gate" },
+          { x: 648, y: 118, baseY: 118, width: 48, height: 130, shiftY: 185, period: 3.4, phase: Math.PI, kind: "gate" },
           { x: 355, y: 252, width: 52, height: 56, kind: "statue" },
           { x: 552, y: 252, width: 52, height: 56, kind: "statue" }
         ],
@@ -536,44 +558,44 @@
           { x: 546, y: 76, width: 64, height: 40, label: "Alcove" }
         ],
         keys: [
-          { id: "gal-key-1", x: 155, y: 115, radius: 12, collected: false },
-          { id: "gal-key-2", x: 578, y: 445, radius: 12, collected: false }
+          { id: "gal-key", x: 578, y: 445, radius: 12, collected: false }
         ],
         lockedDoors: [
-          { id: "gal-door-1", keyId: "gal-key-1", x: 452, y: 64, width: 48, height: 54, unlocked: false },
-          { id: "gal-door-2", keyId: "gal-key-2", x: 814, y: 226, width: 18, height: 120, unlocked: false }
+          { id: "gal-door", keyId: "gal-key", x: 814, y: 226, width: 18, height: 120, unlocked: false }
         ],
         candles: [
           { x: 64, y: 80 },
           { x: 382, y: 80 },
           { x: 896, y: 476 }
         ],
-        creature: {
-          radius: 19,
-          speed: 215,
-          pauseDuration: 0.3,
-          waypoints: [
-            { x: 185, y: 112 },
-            { x: 755, y: 112 },
-            { x: 755, y: 445 },
-            { x: 365, y: 445 },
-            { x: 365, y: 195 },
-            { x: 585, y: 195 },
-            { x: 585, y: 445 },
-            { x: 185, y: 445 }
-          ]
-        }
+        creatures: [
+          {
+            radius: 19,
+            speed: 220,
+            pauseDuration: 0.25,
+            waypoints: [
+              { x: 185, y: 112 },
+              { x: 755, y: 112 },
+              { x: 755, y: 445 },
+              { x: 365, y: 445 },
+              { x: 365, y: 195 },
+              { x: 585, y: 195 },
+              { x: 585, y: 445 },
+              { x: 185, y: 445 }
+            ]
+          }
+        ]
       },
       5: {
         name: "Level 5: The Conservatory",
         difficulty: "Hard",
-        timeLimit: 48,
+        timeLimit: 50,
         start: { x: 86, y: 440, radius: 24 },
         exit: { x: 836, y: 86, width: 60, height: 100 },
         obstacles: [
-          { x: 215, y: 205, baseX: 215, width: 140, height: 42, shiftX: 165, period: 3.3, phase: 0, kind: "gate" },
-          { x: 520, y: 312, baseX: 520, width: 140, height: 42, shiftX: -165, period: 3.3, phase: Math.PI, kind: "gate" },
-          { x: 454, y: 86, baseY: 86, width: 46, height: 115, shiftY: 255, period: 2.9, phase: Math.PI / 2, kind: "gate" },
+          { x: 215, y: 205, baseX: 215, width: 140, height: 42, shiftX: 165, period: 3.2, phase: 0, kind: "gate" },
+          { x: 520, y: 312, baseX: 520, width: 140, height: 42, shiftX: -165, period: 3.2, phase: Math.PI, kind: "gate" },
+          { x: 454, y: 86, baseY: 86, width: 46, height: 115, shiftY: 255, period: 2.8, phase: Math.PI / 2, kind: "gate" },
           { x: 238, y: 378, width: 52, height: 126, kind: "bookshelf" },
           { x: 668, y: 66, width: 52, height: 120, kind: "bookshelf" }
         ],
@@ -583,37 +605,41 @@
         ],
         keys: [
           { id: "con-key-1", x: 142, y: 155, radius: 12, collected: false },
-          { id: "con-key-2", x: 765, y: 385, radius: 12, collected: false }
+          { id: "con-key-2", x: 480, y: 445, radius: 12, collected: false },
+          { id: "con-key-3", x: 765, y: 385, radius: 12, collected: false }
         ],
         lockedDoors: [
-          { id: "con-door-1", keyId: "con-key-1", x: 668, y: 186, width: 52, height: 18, unlocked: false },
-          { id: "con-door-2", keyId: "con-key-2", x: 814, y: 86, width: 18, height: 100, unlocked: false }
+          { id: "con-door-1", keyId: "con-key-1", x: 238, y: 312, width: 52, height: 66, unlocked: false },
+          { id: "con-door-2", keyId: "con-key-2", x: 668, y: 186, width: 52, height: 18, unlocked: false },
+          { id: "con-door-3", keyId: "con-key-3", x: 814, y: 86, width: 18, height: 100, unlocked: false }
         ],
         candles: [
           { x: 64, y: 80 },
           { x: 480, y: 476 },
           { x: 896, y: 476 }
         ],
-        creature: {
-          radius: 19,
-          speed: 240,
-          pauseDuration: 0.2,
-          waypoints: [
-            { x: 175, y: 112 },
-            { x: 598, y: 112 },
-            { x: 598, y: 278 },
-            { x: 778, y: 278 },
-            { x: 778, y: 445 },
-            { x: 350, y: 445 },
-            { x: 350, y: 278 },
-            { x: 175, y: 278 }
-          ]
-        }
+        creatures: [
+          {
+            radius: 19,
+            speed: 255,
+            pauseDuration: 0.18,
+            waypoints: [
+              { x: 175, y: 112 },
+              { x: 598, y: 112 },
+              { x: 598, y: 278 },
+              { x: 778, y: 278 },
+              { x: 778, y: 445 },
+              { x: 350, y: 445 },
+              { x: 350, y: 278 },
+              { x: 175, y: 278 }
+            ]
+          }
+        ]
       },
       6: {
         name: "Level 6: The Grand Crypt",
         difficulty: "Super Hard",
-        timeLimit: 45,
+        timeLimit: 42,
         start: { x: 86, y: 115, radius: 24 },
         exit: { x: 836, y: 386, width: 60, height: 100 },
         obstacles: [
@@ -641,21 +667,30 @@
           { x: 480, y: 80 },
           { x: 896, y: 80 }
         ],
-        creature: {
-          radius: 20,
-          speed: 265,
-          pauseDuration: 0.25,
-          waypoints: [
-            { x: 170, y: 445 },
-            { x: 320, y: 112 },
-            { x: 470, y: 445 },
-            { x: 620, y: 112 },
-            { x: 775, y: 112 },
-            { x: 775, y: 445 },
-            { x: 470, y: 112 },
-            { x: 170, y: 280 }
-          ]
-        }
+        creatures: [
+          {
+            radius: 19,
+            speed: 245,
+            pauseDuration: 0.2,
+            waypoints: [
+              { x: 170, y: 445 },
+              { x: 320, y: 112 },
+              { x: 470, y: 445 },
+              { x: 170, y: 280 }
+            ]
+          },
+          {
+            radius: 20,
+            speed: 260,
+            pauseDuration: 0.2,
+            waypoints: [
+              { x: 775, y: 112 },
+              { x: 470, y: 112 },
+              { x: 620, y: 445 },
+              { x: 775, y: 445 }
+            ]
+          }
+        ]
       }
     };
 
@@ -664,18 +699,7 @@
     let hudBannerText = "";
     let hudBannerTimer = 0;
 
-    const creature = {
-      x: 488,
-      y: 100,
-      radius: 18,
-      speed: 115,
-      waypointIndex: 1,
-      waypoints: [],
-      angle: Math.PI / 2,
-      stridePhase: 0,
-      pauseTimer: 0,
-      pauseDuration: 0
-    };
+    let creatures = [];
 
     let gameState = "title";
     let currentLevel = null;
@@ -1165,26 +1189,32 @@
       ctx.restore();
     }
 
-    function resetCreature() {
+    function resetCreatures() {
       const levelData = getCurrentLevelData();
-      if (levelData && levelData.creature && levelData.creature.waypoints.length > 0) {
-        creature.waypoints = levelData.creature.waypoints;
-        creature.radius = levelData.creature.radius;
-        creature.speed = levelData.creature.speed;
-        creature.pauseDuration = levelData.creature.pauseDuration || 0;
-        creature.pauseTimer = 0;
-        creature.x = creature.waypoints[0].x;
-        creature.y = creature.waypoints[0].y;
-        creature.waypointIndex = creature.waypoints.length > 1 ? 1 : 0;
-        creature.stridePhase = 0;
-        if (creature.waypoints.length > 1) {
-          creature.angle = Math.atan2(
-            creature.waypoints[1].y - creature.waypoints[0].y,
-            creature.waypoints[1].x - creature.waypoints[0].x
-          );
-        }
-      } else {
-        creature.waypoints = [];
+      creatures = [];
+      if (!levelData || !levelData.creatures) return;
+
+      for (const cfg of levelData.creatures) {
+        if (!cfg.waypoints || cfg.waypoints.length === 0) continue;
+        const startAngle =
+          cfg.waypoints.length > 1
+            ? Math.atan2(
+                cfg.waypoints[1].y - cfg.waypoints[0].y,
+                cfg.waypoints[1].x - cfg.waypoints[0].x
+              )
+            : Math.PI / 2;
+        creatures.push({
+          x: cfg.waypoints[0].x,
+          y: cfg.waypoints[0].y,
+          radius: cfg.radius,
+          speed: cfg.speed,
+          waypoints: cfg.waypoints,
+          waypointIndex: cfg.waypoints.length > 1 ? 1 : 0,
+          angle: startAngle,
+          stridePhase: 0,
+          pauseTimer: 0,
+          pauseDuration: cfg.pauseDuration || 0
+        });
       }
     }
 
@@ -1210,51 +1240,55 @@
       }
     }
 
-    function updateCreature(dt) {
-      if (gameState !== "playing" || creature.waypoints.length < 2) return;
-
-      if (creature.pauseTimer > 0) {
-        creature.pauseTimer -= dt;
-        return;
-      }
-
-      const target = creature.waypoints[creature.waypointIndex];
-      const dx = target.x - creature.x;
-      const dy = target.y - creature.y;
-      const dist = Math.hypot(dx, dy);
-      const step = creature.speed * dt;
-
-      if (dist <= step) {
-        creature.x = target.x;
-        creature.y = target.y;
-        creature.waypointIndex = (creature.waypointIndex + 1) % creature.waypoints.length;
-        creature.pauseTimer = creature.pauseDuration;
-      } else {
-        creature.angle = Math.atan2(dy, dx);
-        creature.stridePhase += dt * 7;
-        creature.x += (dx / dist) * step;
-        creature.y += (dy / dist) * step;
-      }
-
+    function updateCreatures(dt) {
+      if (gameState !== "playing") return;
       const levelData = getCurrentLevelData();
-      if (levelData && levelData.obstacles) {
-        for (const obstacle of levelData.obstacles) {
-          resolveCircleRectCollision(creature, obstacle);
+
+      for (const c of creatures) {
+        if (c.waypoints.length < 2) continue;
+
+        if (c.pauseTimer > 0) {
+          c.pauseTimer -= dt;
+          continue;
+        }
+
+        const target = c.waypoints[c.waypointIndex];
+        const dx = target.x - c.x;
+        const dy = target.y - c.y;
+        const dist = Math.hypot(dx, dy);
+        const step = c.speed * dt;
+
+        if (dist <= step) {
+          c.x = target.x;
+          c.y = target.y;
+          c.waypointIndex = (c.waypointIndex + 1) % c.waypoints.length;
+          c.pauseTimer = c.pauseDuration;
+        } else {
+          c.angle = Math.atan2(dy, dx);
+          c.stridePhase += dt * 7;
+          c.x += (dx / dist) * step;
+          c.y += (dy / dist) * step;
+        }
+
+        if (levelData && levelData.obstacles) {
+          for (const obstacle of levelData.obstacles) {
+            resolveCircleRectCollision(c, obstacle);
+          }
         }
       }
     }
 
-    function drawCreature(time) {
-      if (creature.waypoints.length === 0) return;
+    function drawSingleCreature(c, time) {
+      if (c.waypoints.length === 0) return;
 
       ctx.save();
       // Subtle eerie patrol trail
       ctx.beginPath();
-      ctx.moveTo(creature.waypoints[0].x, creature.waypoints[0].y);
-      for (let i = 1; i < creature.waypoints.length; i++) {
-        ctx.lineTo(creature.waypoints[i].x, creature.waypoints[i].y);
+      ctx.moveTo(c.waypoints[0].x, c.waypoints[0].y);
+      for (let i = 1; i < c.waypoints.length; i++) {
+        ctx.lineTo(c.waypoints[i].x, c.waypoints[i].y);
       }
-      ctx.strokeStyle = "rgba(180, 48, 48, 0.22)";
+      ctx.strokeStyle = "rgba(180, 48, 48, 0.20)";
       ctx.lineWidth = 1.5;
       ctx.setLineDash([5, 7]);
       ctx.stroke();
@@ -1262,35 +1296,28 @@
 
       // Crimson stalking aura
       const pulse = 0.16 + Math.sin(time * 0.006) * 0.05;
-      const aura = ctx.createRadialGradient(
-        creature.x,
-        creature.y,
-        4,
-        creature.x,
-        creature.y,
-        creature.radius + 24
-      );
+      const aura = ctx.createRadialGradient(c.x, c.y, 4, c.x, c.y, c.radius + 24);
       aura.addColorStop(0, `rgba(185, 28, 28, ${pulse + 0.14})`);
       aura.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.arc(creature.x, creature.y, creature.radius + 24, 0, Math.PI * 2);
+      ctx.arc(c.x, c.y, c.radius + 24, 0, Math.PI * 2);
       ctx.fill();
 
       // Detailed 3/4 Upright 2D Mansion Stalker Artwork
-      const facing = Math.cos(creature.angle) >= 0 ? 1 : -1;
-      const walk = Math.sin(creature.stridePhase);
-      const bob = Math.abs(Math.cos(creature.stridePhase)) * 2;
+      const facing = Math.cos(c.angle) >= 0 ? 1 : -1;
+      const walk = Math.sin(c.stridePhase);
+      const bob = Math.abs(Math.cos(c.stridePhase)) * 2;
       const legSwing = walk * 6;
-      const armReach = Math.sin(creature.stridePhase * 0.8) * 3;
+      const armReach = Math.sin(c.stridePhase * 0.8) * 3;
 
       // Grounded shadow beneath feet
       ctx.fillStyle = "rgba(0, 0, 0, 0.58)";
       ctx.beginPath();
-      ctx.ellipse(creature.x, creature.y + 16, 15, 6.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(c.x, c.y + 16, 15, 6.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.translate(creature.x, creature.y - bob);
+      ctx.translate(c.x, c.y - bob);
       ctx.scale(facing, 1);
 
       // Trailing tattered cloak behind back
@@ -1422,16 +1449,24 @@
       ctx.restore();
     }
 
-    function checkCreatureCollision() {
-      if (gameState !== "playing" || creature.waypoints.length === 0) return;
-      if (player.hidden) return;
+    function drawCreatures(time) {
+      for (const c of creatures) {
+        drawSingleCreature(c, time);
+      }
+    }
 
-      const dx = player.x - creature.x;
-      const dy = player.y - creature.y;
-      const minDist = player.radius + creature.radius - 2;
+    function checkCreatureCollisions() {
+      if (gameState !== "playing" || player.hidden) return;
 
-      if (dx * dx + dy * dy <= minDist * minDist) {
-        triggerLoseState("The mansion stalker caught you on its patrol.");
+      for (const c of creatures) {
+        const dx = player.x - c.x;
+        const dy = player.y - c.y;
+        const minDist = player.radius + c.radius - 2;
+
+        if (dx * dx + dy * dy <= minDist * minDist) {
+          triggerLoseState("The mansion stalker caught you on its patrol.");
+          return;
+        }
       }
     }
 
@@ -1900,13 +1935,13 @@
 
       updateObstacles(dt);
       updatePlayer(dt);
-      updateCreature(dt);
-      checkCreatureCollision();
+      updateCreatures(dt);
+      checkCreatureCollisions();
       checkExitCollision();
       drawDarkRoom(timestamp);
       if (gameState === "playing" || gameState === "lost" || gameState === "won") {
         drawLevelRoom(getCurrentLevelData(), timestamp);
-        drawCreature(timestamp);
+        drawCreatures(timestamp);
         drawPlayer(timestamp);
       }
 
@@ -1983,7 +2018,7 @@
       gameState = "playing";
       resetLevelState(getCurrentLevelData());
       resetPlayer();
-      resetCreature();
+      resetCreatures();
       dashboard.classList.add("hidden");
       howToPlayPanel.classList.add("hidden");
       losePanel.classList.add("hidden");
