@@ -78,8 +78,39 @@
       border: 1px solid #2a313c;
     }
 
-    #dashboard.hidden {
+    #dashboard.hidden,
+    #how-to-play-panel.hidden {
       display: none;
+    }
+
+    #how-to-play-panel {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 32px;
+      background-color: rgba(11, 14, 19, 0.96);
+      border: 1px solid #2a313c;
+      text-align: center;
+    }
+
+    .instructions-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 480px;
+      padding: 20px 24px;
+      background-color: #141922;
+      border: 1px solid #2a313c;
+      border-radius: 6px;
+      color: #d8e0eb;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      text-align: left;
     }
 
     .dashboard-title {
@@ -283,6 +314,16 @@
           <button type="button" class="dash-btn" id="restart-btn">Complete Restart</button>
         </div>
       </div>
+      <div id="how-to-play-panel" class="hidden" role="dialog" aria-label="How to Play Instructions">
+        <h2 class="dashboard-title">How to Play</h2>
+        <ul class="instructions-list">
+          <li>Move around the room using the arrow keys or WASD.</li>
+          <li>Watch the creature closely to learn its patrol route and timing.</li>
+          <li>Avoid touching the creature—getting caught ends your attempt.</li>
+          <li>Reach the exit to complete the level and unlock the next one.</li>
+        </ul>
+        <button type="button" class="dash-btn" id="back-to-dashboard-btn">Back to Dashboard</button>
+      </div>
       <div id="title-card" role="dialog" aria-label="Title Card">
         <div id="title-card-text">PATROL HORROR</div>
       </div>
@@ -371,6 +412,20 @@
     }
 
     updateProgressDisplay();
+
+    const howToPlayBtn = document.getElementById("how-to-play-btn");
+    const howToPlayPanel = document.getElementById("how-to-play-panel");
+    const backToDashboardBtn = document.getElementById("back-to-dashboard-btn");
+
+    howToPlayBtn.addEventListener("click", () => {
+      dashboard.classList.add("hidden");
+      howToPlayPanel.classList.remove("hidden");
+    });
+
+    backToDashboardBtn.addEventListener("click", () => {
+      howToPlayPanel.classList.add("hidden");
+      dashboard.classList.remove("hidden");
+    });
 
     const TITLE_DISPLAY_MS = 1800;
     const TITLE_FADE_MS = 800;
