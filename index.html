@@ -80,8 +80,30 @@
 
     #dashboard.hidden,
     #how-to-play-panel.hidden,
-    #lose-panel.hidden {
+    #lose-panel.hidden,
+    #win-panel.hidden {
       display: none;
+    }
+
+    #win-panel {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 32px;
+      background-color: rgba(8, 20, 14, 0.92);
+      border: 1px solid #2b6f4e;
+      text-align: center;
+    }
+
+    .win-title {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #5ee6a6;
     }
 
     #lose-panel {
@@ -357,6 +379,14 @@
         <div class="dashboard-actions">
           <button type="button" class="dash-btn" id="retry-level-btn">Retry Level</button>
           <button type="button" class="dash-btn" id="lose-dashboard-btn">Back to Dashboard</button>
+        </div>
+      </div>
+      <div id="win-panel" class="hidden" role="dialog" aria-label="Level Complete">
+        <h2 class="win-title" id="win-title">Level 1 Complete!</h2>
+        <p class="overlay-message" id="win-message">You escaped without being caught.</p>
+        <div class="dashboard-actions">
+          <button type="button" class="dash-btn" id="win-replay-btn">Replay Level</button>
+          <button type="button" class="dash-btn" id="win-dashboard-btn">Back to Dashboard</button>
         </div>
       </div>
       <div id="title-card" role="dialog" aria-label="Title Card">
@@ -653,6 +683,40 @@
       losePanel.classList.remove("hidden");
     }
 
+    function checkExitCollision() {
+      if (gameState !== "playing") return;
+      const levelData = getCurrentLevelData();
+      if (!levelData || !levelData.exit) return;
+
+      const exit = levelData.exit;
+      const closestX = Math.max(exit.x, Math.min(player.x, exit.x + exit.width));
+      const closestY = Math.max(exit.y, Math.min(player.y, exit.y + exit.height));
+      const dx = player.x - closestX;
+      const dy = player.y - closestY;
+
+      if (dx * dx + dy * dy <= player.radius * player.radius) {
+        triggerWinState();
+      }
+    }
+
+    function triggerWinState() {
+      gameState = "won";
+      pressedKeys.clear();
+
+      if (currentLevel !== null) {
+        completedLevels.add(currentLevel);
+        saveCompletedLevels();
+        updateProgressDisplay();
+        winTitle.textContent = `Level ${currentLevel} Complete!`;
+        winMessage.textContent =
+          currentLevel < TOTAL_LEVELS
+            ? `You escaped without being caught. Level ${currentLevel + 1} is now unlocked.`
+            : "You escaped the final patrol and completed all six levels!";
+      }
+
+      winPanel.classList.remove("hidden");
+    }
+
     function drawPlayer() {
       ctx.save();
       ctx.beginPath();
@@ -732,8 +796,9 @@
       updatePlayer(dt);
       updateCreature(dt);
       checkCreatureCollision();
+      checkExitCollision();
       drawDarkRoom(timestamp);
-      if (gameState === "playing" || gameState === "lost") {
+      if (gameState === "playing" || gameState === "lost" || gameState === "won") {
         drawLevelRoom(getCurrentLevelData());
         drawCreature();
         drawPlayer();
@@ -814,6 +879,7 @@
       dashboard.classList.add("hidden");
       howToPlayPanel.classList.add("hidden");
       losePanel.classList.add("hidden");
+      winPanel.classList.add("hidden");
     }
 
     levelButtons.forEach((btn) => {
@@ -844,6 +910,7 @@
       dashboard.classList.add("hidden");
       howToPlayPanel.classList.add("hidden");
       losePanel.classList.add("hidden");
+      winPanel.classList.add("hidden");
     }
 
     levelButtons.forEach((btn) => {
@@ -861,6 +928,24 @@
     const losePanel = document.getElementById("lose-panel");
     const retryLevelBtn = document.getElementById("retry-level-btn");
     const loseDashboardBtn = document.getElementById("lose-dashboard-btn");
+    const winPanel = document.getElementById("win-panel");
+    const winTitle = document.getElementById("win-title");
+    const winMessage = document.getElementById("win-message");
+    const winReplayBtn = document.getElementById("win-replay-btn");
+    const winDashboardBtn = document.getElementById("win-dashboard-btn");
+
+    winReplayBtn.addEventListener("click", () => {
+      if (currentLevel !== null) {
+        startLevel(currentLevel);
+      }
+    });
+
+    winDashboardBtn.addEventListener("click", () => {
+      winPanel.classList.add("hidden");
+      dashboard.classList.remove("hidden");
+      gameState = "dashboard";
+      pressedKeys.clear();
+    });
 
     retryLevelBtn.addEventListener("click", () => {
       if (currentLevel !== null) {
