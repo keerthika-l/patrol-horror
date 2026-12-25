@@ -53,6 +53,16 @@
       justify-content: center;
       background-color: rgba(8, 10, 14, 0.88);
       pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.8s ease;
+    }
+
+    #title-card.fade-out {
+      opacity: 0;
+    }
+
+    #title-card.hidden {
+      display: none;
     }
 
     #title-card-text {
@@ -150,6 +160,17 @@
     }
 
     requestAnimationFrame(gameLoop);
+
+    const titleCard = document.getElementById("title-card");
+    const TITLE_DISPLAY_MS = 1800;
+    const TITLE_FADE_MS = 800;
+
+    setTimeout(() => {
+      titleCard.classList.add("fade-out");
+      setTimeout(() => {
+        titleCard.classList.add("hidden");
+      }, TITLE_FADE_MS);
+    }, TITLE_DISPLAY_MS);
   </script>
 </body>
 </html>
