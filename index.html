@@ -310,7 +310,7 @@
         </div>
         <div class="dashboard-actions">
           <button type="button" class="dash-btn" id="how-to-play-btn">How to Play</button>
-          <button type="button" class="dash-btn" id="sound-toggle-btn">Sound: On</button>
+          <button type="button" class="dash-btn" id="sound-toggle-btn" aria-pressed="true">Sound On</button>
           <button type="button" class="dash-btn" id="restart-btn">Complete Restart</button>
         </div>
       </div>
@@ -425,6 +425,24 @@
     backToDashboardBtn.addEventListener("click", () => {
       howToPlayPanel.classList.add("hidden");
       dashboard.classList.remove("hidden");
+    });
+
+    const soundToggleBtn = document.getElementById("sound-toggle-btn");
+    const SOUND_STORAGE_KEY = "patrol-horror-sound";
+
+    let soundEnabled = localStorage.getItem(SOUND_STORAGE_KEY) !== "off";
+
+    function updateSoundButton() {
+      soundToggleBtn.textContent = soundEnabled ? "Sound On" : "Sound Off";
+      soundToggleBtn.setAttribute("aria-pressed", String(soundEnabled));
+    }
+
+    updateSoundButton();
+
+    soundToggleBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem(SOUND_STORAGE_KEY, soundEnabled ? "on" : "off");
+      updateSoundButton();
     });
 
     const TITLE_DISPLAY_MS = 1800;
