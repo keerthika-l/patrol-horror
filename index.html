@@ -466,8 +466,35 @@
             { x: 595, y: 270 }
           ]
         }
+      },
+      4: {
+        name: "Level 4",
+        difficulty: "Hard",
+        start: { x: 96, y: 270, radius: 24 },
+        exit: { x: 828, y: 210, width: 68, height: 120 },
+        obstacles: [
+          { x: 260, y: 120, baseY: 120, width: 52, height: 130, shiftY: 170, period: 4.0, phase: 0 },
+          { x: 454, y: 290, baseY: 290, width: 52, height: 130, shiftY: -170, period: 4.0, phase: Math.PI / 2 },
+          { x: 648, y: 120, baseY: 120, width: 52, height: 130, shiftY: 170, period: 4.0, phase: Math.PI }
+        ],
+        creature: {
+          radius: 19,
+          speed: 205,
+          waypoints: [
+            { x: 185, y: 100 },
+            { x: 760, y: 100 },
+            { x: 760, y: 440 },
+            { x: 370, y: 440 },
+            { x: 370, y: 200 },
+            { x: 580, y: 200 },
+            { x: 580, y: 440 },
+            { x: 185, y: 440 }
+          ]
+        }
       }
     };
+
+    let levelTime = 0;
 
     const creature = {
       x: 488,
@@ -627,13 +654,14 @@
       ctx.textBaseline = "middle";
       ctx.fillText("EXIT", exit.x + exit.width / 2, exit.y + exit.height / 2);
 
-      // Draw spacious room cover obstacles
+      // Draw room cover obstacles (highlight shifting obstacles)
       ctx.textBaseline = "alphabetic";
       for (const obs of obstacles) {
-        ctx.fillStyle = "#1f2734";
+        const isShifting = Boolean(obs.shiftX || obs.shiftY);
+        ctx.fillStyle = isShifting ? "#2a2335" : "#1f2734";
         ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
         ctx.lineWidth = 2;
-        ctx.strokeStyle = "#3a4659";
+        ctx.strokeStyle = isShifting ? "#a78bfa" : "#3a4659";
         ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
       }
 
@@ -659,6 +687,28 @@
       }
     }
 
+    function updateObstacles(dt) {
+      if (gameState !== "playing") return;
+      levelTime += dt;
+      const levelData = getCurrentLevelData();
+      if (!levelData || !levelData.obstacles) return;
+
+      for (const obs of levelData.obstacles) {
+        if (obs.shiftY && obs.period) {
+          const baseY = obs.baseY !== undefined ? obs.baseY : obs.y;
+          const phase = obs.phase || 0;
+          const t = (Math.sin((levelTime * Math.PI * 2) / obs.period + phase) + 1) * 0.5;
+          obs.y = baseY + obs.shiftY * t;
+        }
+        if (obs.shiftX && obs.period) {
+          const baseX = obs.baseX !== undefined ? obs.baseX : obs.x;
+          const phase = obs.phase || 0;
+          const t = (Math.sin((levelTime * Math.PI * 2) / obs.period + phase) + 1) * 0.5;
+          obs.x = baseX + obs.shiftX * t;
+        }
+      }
+    }
+
     function updateCreature(dt) {
       if (gameState !== "playing" || creature.waypoints.length < 2) return;
 
@@ -675,6 +725,13 @@
       } else {
         creature.x += (dx / dist) * step;
         creature.y += (dy / dist) * step;
+      }
+
+      const levelData = getCurrentLevelData();
+      if (levelData && levelData.obstacles) {
+        for (const obstacle of levelData.obstacles) {
+          resolveCircleRectCollision(creature, obstacle);
+        }
       }
     }
 
@@ -839,6 +896,7 @@
       const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
       lastTimestamp = timestamp;
 
+      updateObstacles(dt);
       updatePlayer(dt);
       updateCreature(dt);
       checkCreatureCollision();
@@ -919,6 +977,7 @@
 
     function startLevel(level) {
       currentLevel = level;
+      levelTime = 0;
       gameState = "playing";
       resetPlayer();
       resetCreature();
@@ -950,6 +1009,7 @@
 
     function startLevel(level) {
       currentLevel = level;
+      levelTime = 0;
       gameState = "playing";
       resetPlayer();
       resetCreature();
