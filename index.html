@@ -37,11 +37,31 @@
     }
 
     #game-container {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       max-width: 100%;
       max-height: calc(100vh - 88px);
+    }
+
+    #title-card {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(8, 10, 14, 0.88);
+      pointer-events: none;
+    }
+
+    #title-card-text {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      color: #f0f2f5;
+      text-align: center;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.85);
     }
 
     #game-canvas {
@@ -61,6 +81,9 @@
     <section id="dashboard" aria-label="Game Dashboard"></section>
     <section id="game-container" aria-label="Game Canvas Container">
       <canvas id="game-canvas" width="960" height="540" aria-label="Patrol Horror Game Area"></canvas>
+      <div id="title-card" role="dialog" aria-label="Title Card">
+        <div id="title-card-text">PATROL HORROR</div>
+      </div>
     </section>
   </main>
 
