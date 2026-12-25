@@ -337,6 +337,102 @@
     const ROOM_PADDING = 32;
     const TILE_SIZE = 48;
 
+    let gameState = "title";
+    let currentLevel = null;
+
+    const player = {
+      x: ROOM_PADDING + 48,
+      y: canvas.height / 2,
+      radius: 14,
+      speed: 220
+    };
+
+    const pressedKeys = new Set();
+
+    function isMovementKey(key) {
+      return (
+        key === "ArrowUp" ||
+        key === "ArrowDown" ||
+        key === "ArrowLeft" ||
+        key === "ArrowRight" ||
+        key === "w" ||
+        key === "a" ||
+        key === "s" ||
+        key === "d"
+      );
+    }
+
+    window.addEventListener("keydown", (event) => {
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      if (isMovementKey(key)) {
+        if (gameState === "playing") {
+          event.preventDefault();
+        }
+        pressedKeys.add(key);
+      }
+    });
+
+    window.addEventListener("keyup", (event) => {
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      pressedKeys.delete(key);
+    });
+
+    window.addEventListener("blur", () => {
+      pressedKeys.clear();
+    });
+
+    function resetPlayer() {
+      player.x = ROOM_PADDING + 48;
+      player.y = canvas.height / 2;
+      pressedKeys.clear();
+    }
+
+    function updatePlayer(dt) {
+      if (gameState !== "playing") return;
+
+      let dx = 0;
+      let dy = 0;
+
+      if (pressedKeys.has("ArrowUp") || pressedKeys.has("w")) dy -= 1;
+      if (pressedKeys.has("ArrowDown") || pressedKeys.has("s")) dy += 1;
+      if (pressedKeys.has("ArrowLeft") || pressedKeys.has("a")) dx -= 1;
+      if (pressedKeys.has("ArrowRight") || pressedKeys.has("d")) dx += 1;
+
+      if (dx !== 0 && dy !== 0) {
+        const inv = 1 / Math.SQRT2;
+        dx *= inv;
+        dy *= inv;
+      }
+
+      player.x += dx * player.speed * dt;
+      player.y += dy * player.speed * dt;
+
+      const minX = ROOM_PADDING + player.radius + 2;
+      const maxX = canvas.width - ROOM_PADDING - player.radius - 2;
+      const minY = ROOM_PADDING + player.radius + 2;
+      const maxY = canvas.height - ROOM_PADDING - player.radius - 2;
+
+      player.x = Math.max(minX, Math.min(maxX, player.x));
+      player.y = Math.max(minY, Math.min(maxY, player.y));
+    }
+
+    function drawPlayer() {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, player.radius + 4, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(91, 141, 239, 0.22)";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+      ctx.fillStyle = "#5b8def";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#cfe0ff";
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function drawDarkRoom(time) {
       const w = canvas.width;
       const h = canvas.height;
@@ -387,8 +483,21 @@
       ctx.fillRect(rx, ry, rw, rh);
     }
 
+    let lastTimestamp = null;
+
     function gameLoop(timestamp) {
+      if (lastTimestamp === null) {
+        lastTimestamp = timestamp;
+      }
+      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+      lastTimestamp = timestamp;
+
+      updatePlayer(dt);
       drawDarkRoom(timestamp);
+      if (gameState === "playing") {
+        drawPlayer();
+      }
+
       requestAnimationFrame(gameLoop);
     }
 
@@ -456,6 +565,22 @@
 
     updateProgressDisplay();
 
+    function startLevel(level) {
+      currentLevel = level;
+      gameState = "playing";
+      resetPlayer();
+      dashboard.classList.add("hidden");
+      howToPlayPanel.classList.add("hidden");
+    }
+
+    levelButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.disabled) return;
+        const level = Number(btn.dataset.level);
+        startLevel(level);
+      });
+    });
+
     const restartBtn = document.getElementById("restart-btn");
     restartBtn.addEventListener("click", () => {
       const confirmed = window.confirm(
@@ -467,6 +592,22 @@
       localStorage.removeItem(PROGRESS_STORAGE_KEY);
       saveCompletedLevels();
       updateProgressDisplay();
+
+    function startLevel(level) {
+      currentLevel = level;
+      gameState = "playing";
+      resetPlayer();
+      dashboard.classList.add("hidden");
+      howToPlayPanel.classList.add("hidden");
+    }
+
+    levelButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.disabled) return;
+        const level = Number(btn.dataset.level);
+        startLevel(level);
+      });
+    });
     });
 
     const howToPlayBtn = document.getElementById("how-to-play-btn");
@@ -509,6 +650,7 @@
       setTimeout(() => {
         titleCard.classList.add("hidden");
         dashboard.classList.remove("hidden");
+        gameState = "dashboard";
       }, TITLE_FADE_MS);
     }, TITLE_DISPLAY_MS);
   </script>
