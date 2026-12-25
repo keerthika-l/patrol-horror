@@ -65,6 +65,88 @@
       display: none;
     }
 
+    #dashboard {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 24px;
+      background-color: rgba(11, 14, 19, 0.94);
+      border: 1px solid #2a313c;
+    }
+
+    #dashboard.hidden {
+      display: none;
+    }
+
+    .dashboard-title {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #f0f2f5;
+    }
+
+    .dashboard-progress {
+      text-align: center;
+      padding: 8px 20px;
+      border: 1px solid #2a313c;
+      border-radius: 6px;
+      background-color: #141922;
+      color: #b8c2d1;
+      font-size: 0.95rem;
+      letter-spacing: 0.06em;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(140px, 170px));
+      gap: 12px;
+    }
+
+    .dash-btn {
+      padding: 12px 16px;
+      background-color: #1b222e;
+      color: #e6e8ec;
+      border: 1px solid #354052;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .dash-btn:hover {
+      background-color: #252f3f;
+      border-color: #4f5e76;
+    }
+
+    .level-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 14px 12px;
+    }
+
+    .level-difficulty {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #9aa7b8;
+      letter-spacing: 0.04em;
+    }
+
+    .dashboard-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
     #title-card-text {
       font-size: clamp(2rem, 5vw, 3.5rem);
       font-weight: 800;
@@ -88,9 +170,43 @@
 <body>
   <main id="app">
     <h1>PATROL HORROR</h1>
-    <section id="dashboard" aria-label="Game Dashboard"></section>
     <section id="game-container" aria-label="Game Canvas Container">
       <canvas id="game-canvas" width="960" height="540" aria-label="Patrol Horror Game Area"></canvas>
+      <div id="dashboard" class="hidden" aria-label="Game Dashboard">
+        <h2 class="dashboard-title">Patrol Horror</h2>
+        <div class="dashboard-progress" id="progress-area">Progress: 0 / 6 Levels Completed</div>
+        <div class="level-grid" aria-label="Level Selection">
+          <button type="button" class="dash-btn level-btn" data-level="1">
+            <span>Level 1</span>
+            <span class="level-difficulty">Easy</span>
+          </button>
+          <button type="button" class="dash-btn level-btn" data-level="2">
+            <span>Level 2</span>
+            <span class="level-difficulty">Medium</span>
+          </button>
+          <button type="button" class="dash-btn level-btn" data-level="3">
+            <span>Level 3</span>
+            <span class="level-difficulty">Medium</span>
+          </button>
+          <button type="button" class="dash-btn level-btn" data-level="4">
+            <span>Level 4</span>
+            <span class="level-difficulty">Hard</span>
+          </button>
+          <button type="button" class="dash-btn level-btn" data-level="5">
+            <span>Level 5</span>
+            <span class="level-difficulty">Hard</span>
+          </button>
+          <button type="button" class="dash-btn level-btn" data-level="6">
+            <span>Level 6</span>
+            <span class="level-difficulty">Super Hard</span>
+          </button>
+        </div>
+        <div class="dashboard-actions">
+          <button type="button" class="dash-btn" id="how-to-play-btn">How to Play</button>
+          <button type="button" class="dash-btn" id="sound-toggle-btn">Sound: On</button>
+          <button type="button" class="dash-btn" id="restart-btn">Complete Restart</button>
+        </div>
+      </div>
       <div id="title-card" role="dialog" aria-label="Title Card">
         <div id="title-card-text">PATROL HORROR</div>
       </div>
@@ -162,6 +278,7 @@
     requestAnimationFrame(gameLoop);
 
     const titleCard = document.getElementById("title-card");
+    const dashboard = document.getElementById("dashboard");
     const TITLE_DISPLAY_MS = 1800;
     const TITLE_FADE_MS = 800;
 
@@ -169,6 +286,7 @@
       titleCard.classList.add("fade-out");
       setTimeout(() => {
         titleCard.classList.add("hidden");
+        dashboard.classList.remove("hidden");
       }, TITLE_FADE_MS);
     }, TITLE_DISPLAY_MS);
   </script>
