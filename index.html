@@ -346,8 +346,25 @@
         obstacles: [
           { x: 380, y: 120, width: 56, height: 120 },
           { x: 540, y: 300, width: 56, height: 120 }
-        ]
+        ],
+        creature: {
+          radius: 18,
+          speed: 95,
+          waypoints: [
+            { x: 488, y: 100 },
+            { x: 488, y: 440 }
+          ]
+        }
       }
+    };
+
+    const creature = {
+      x: 488,
+      y: 100,
+      radius: 18,
+      speed: 95,
+      waypointIndex: 1,
+      waypoints: []
     };
 
     let gameState = "title";
@@ -517,6 +534,72 @@
       ctx.restore();
     }
 
+    function resetCreature() {
+      const levelData = getCurrentLevelData();
+      if (levelData && levelData.creature && levelData.creature.waypoints.length > 0) {
+        creature.waypoints = levelData.creature.waypoints;
+        creature.radius = levelData.creature.radius;
+        creature.speed = levelData.creature.speed;
+        creature.x = creature.waypoints[0].x;
+        creature.y = creature.waypoints[0].y;
+        creature.waypointIndex = creature.waypoints.length > 1 ? 1 : 0;
+      } else {
+        creature.waypoints = [];
+      }
+    }
+
+    function updateCreature(dt) {
+      if (gameState !== "playing" || creature.waypoints.length < 2) return;
+
+      const target = creature.waypoints[creature.waypointIndex];
+      const dx = target.x - creature.x;
+      const dy = target.y - creature.y;
+      const dist = Math.hypot(dx, dy);
+      const step = creature.speed * dt;
+
+      if (dist <= step) {
+        creature.x = target.x;
+        creature.y = target.y;
+        creature.waypointIndex = (creature.waypointIndex + 1) % creature.waypoints.length;
+      } else {
+        creature.x += (dx / dist) * step;
+        creature.y += (dy / dist) * step;
+      }
+    }
+
+    function drawCreature() {
+      if (creature.waypoints.length === 0) return;
+
+      ctx.save();
+      // Subtle patrol route indicator
+      ctx.beginPath();
+      ctx.moveTo(creature.waypoints[0].x, creature.waypoints[0].y);
+      for (let i = 1; i < creature.waypoints.length; i++) {
+        ctx.lineTo(creature.waypoints[i].x, creature.waypoints[i].y);
+      }
+      ctx.strokeStyle = "rgba(235, 87, 87, 0.28)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Creature danger aura
+      ctx.beginPath();
+      ctx.arc(creature.x, creature.y, creature.radius + 8, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(235, 87, 87, 0.2)";
+      ctx.fill();
+
+      // Creature body
+      ctx.beginPath();
+      ctx.arc(creature.x, creature.y, creature.radius, 0, Math.PI * 2);
+      ctx.fillStyle = "#d94848";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#ff9a9a";
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function drawPlayer() {
       ctx.save();
       ctx.beginPath();
@@ -594,9 +677,11 @@
       lastTimestamp = timestamp;
 
       updatePlayer(dt);
+      updateCreature(dt);
       drawDarkRoom(timestamp);
       if (gameState === "playing") {
         drawLevelRoom(getCurrentLevelData());
+        drawCreature();
         drawPlayer();
       }
 
@@ -671,6 +756,7 @@
       currentLevel = level;
       gameState = "playing";
       resetPlayer();
+      resetCreature();
       dashboard.classList.add("hidden");
       howToPlayPanel.classList.add("hidden");
     }
@@ -699,6 +785,7 @@
       currentLevel = level;
       gameState = "playing";
       resetPlayer();
+      resetCreature();
       dashboard.classList.add("hidden");
       howToPlayPanel.classList.add("hidden");
     }
